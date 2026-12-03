@@ -1,0 +1,31 @@
+{
+  "nome": "Vela Boneco de Gengibre",
+  "categoria": "velas",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "preco": 3.3,
+  "frase": "O boneco de gengibre em vela, para a mesa de Natal ou para juntar a um miminho.",
+  "fotos": [
+    "natal-gengibre"
+  ],
+  "opcoes": [
+    {
+      "id": "caixa",
+      "nome": "Embalagem",
+      "valores": [
+        {
+          "nome": "Sem caixa",
+          "suplemento": 0
+        },
+        {
+          "nome": "Com caixa",
+          "suplemento": 0.45
+        }
+      ]
+    }
+  ],
+  "ordem": 87,
+  "publicado": true,
+  "destaque": false
+}

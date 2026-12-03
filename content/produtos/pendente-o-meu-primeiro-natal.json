@@ -1,0 +1,16 @@
+{
+  "nome": "Pendente «O meu Primeiro Natal»",
+  "categoria": "decoracao",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "preco": 3,
+  "frase": "O primeiro Natal de um bebé fica guardado para sempre, e este pendente também.",
+  "fotos": [
+    "pend-primeiro-natal",
+    "pend-primeiro-natal-2"
+  ],
+  "ordem": 110,
+  "publicado": true,
+  "destaque": false
+}

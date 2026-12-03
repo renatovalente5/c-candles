@@ -1,0 +1,16 @@
+{
+  "nome": "Estrela de Natal",
+  "categoria": "decoracao",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "preco": 8.3,
+  "frase": "Perfumada e bonita, com lugar para uma pequena luz: além de perfumar, ganha uma vida nova quando acesa.",
+  "fotos": [
+    "natal26-estrela",
+    "natal26-estrela-2"
+  ],
+  "ordem": 85,
+  "publicado": true,
+  "destaque": false
+}

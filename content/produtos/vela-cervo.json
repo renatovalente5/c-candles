@@ -1,0 +1,32 @@
+{
+  "nome": "Vela Cervo",
+  "categoria": "velas",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "preco": 3.3,
+  "frase": "Parece que veio diretamente do Polo Norte, com um pequeno sininho ao pescoço.",
+  "fotos": [
+    "natal26-cervo",
+    "natal26-cervo-2"
+  ],
+  "opcoes": [
+    {
+      "id": "caixa",
+      "nome": "Embalagem",
+      "valores": [
+        {
+          "nome": "Sem caixa",
+          "suplemento": 0
+        },
+        {
+          "nome": "Com caixa",
+          "suplemento": 0.45
+        }
+      ]
+    }
+  ],
+  "ordem": 85,
+  "publicado": true,
+  "destaque": false
+}

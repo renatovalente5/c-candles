@@ -1,0 +1,32 @@
+{
+  "nome": "Vela Cidade de Natal",
+  "categoria": "velas",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "preco": 8.3,
+  "frase": "Uma pequena cidade com muitos pormenores: casinhas, pinheiros e todo o espírito de Natal numa vela.",
+  "fotos": [
+    "natal26-cidade",
+    "natal26-cidade-2"
+  ],
+  "opcoes": [
+    {
+      "id": "caixa",
+      "nome": "Embalagem",
+      "valores": [
+        {
+          "nome": "Sem caixa",
+          "suplemento": 0
+        },
+        {
+          "nome": "Com caixa",
+          "suplemento": 0.9
+        }
+      ]
+    }
+  ],
+  "ordem": 100,
+  "publicado": true,
+  "destaque": false
+}

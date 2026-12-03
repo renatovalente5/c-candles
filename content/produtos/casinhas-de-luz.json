@@ -4,11 +4,30 @@
   "colecoes": [
     "natal-2026"
   ],
-  "sobConsulta": true,
-  "frase": "Casinhas de janelas recortadas: acende uma vela lá dentro e deixa a luz contar a história.",
+  "preco": 4,
+  "frase": "Uma pequena aldeia iluminada: põe uma luz lá dentro e vê como ficam.",
   "fotos": [
-    "natal-casinhas",
-    "natal-casinhas-2"
+    "natal26-casinhas"
+  ],
+  "opcoes": [
+    {
+      "id": "casa",
+      "nome": "Casa",
+      "valores": [
+        {
+          "nome": "Casa pequena",
+          "suplemento": 0
+        },
+        {
+          "nome": "Casa pequena com caixa",
+          "suplemento": 2.2
+        },
+        {
+          "nome": "Casa grande",
+          "suplemento": 2.5
+        }
+      ]
+    }
   ],
   "ordem": 80,
   "publicado": true,

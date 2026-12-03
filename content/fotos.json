@@ -4,6 +4,21 @@
     "foco": "50% 50%",
     "origem": "instagram:Debu86eKkz-_01"
   },
+  "ambientadores": {
+    "alt": "Ambientadores de Natal ovais com figuras de cera e fitas, sobre um fundo vermelho",
+    "foco": "50% 50%",
+    "origem": "instagram:Df5SDmQivE0_02"
+  },
+  "ambientadores-2": {
+    "alt": "Ambientador de Natal com uma flor de Natal vermelha, pendurado num pinheiro",
+    "foco": "50% 50%",
+    "origem": "instagram:Df5SDmQivE0_03"
+  },
+  "ambientadores-3": {
+    "alt": "Caixa com três ambientadores de Natal, nas mãos",
+    "foco": "50% 50%",
+    "origem": "instagram:Df5SDmQivE0_01"
+  },
   "folhas-decorativas": {
     "alt": "Folhas decorativas em creme, terracota, rosa e verde",
     "foco": "50% 50%",
@@ -114,31 +129,6 @@
     "foco": "50% 50%",
     "origem": "instagram:DLDM0HmtkAm_01"
   },
-  "natal-aldeia": {
-    "alt": "Velas Aldeia de Natal em vermelho, branco e verde-água com casinhas em relevo",
-    "foco": "50% 50%",
-    "origem": "instagram:DRZfguMin8k_01"
-  },
-  "natal-aldeia-2": {
-    "alt": "Vela Aldeia de Natal branca com casinhas e pinheiros em relevo",
-    "foco": "50% 50%",
-    "origem": "instagram:DRZfguMin8k_04"
-  },
-  "natal-anjinhos": {
-    "alt": "Dois anjinhos brancos de gesso com uma vela de chá, à frente de um pinheiro com luzes",
-    "foco": "50% 50%",
-    "origem": "instagram:DRb87DlCnir_01"
-  },
-  "natal-arvores": {
-    "alt": "Velas em forma de árvore de Natal, brancas e verdes",
-    "foco": "50% 50%",
-    "origem": "instagram:DRExzhUCmCW_01"
-  },
-  "natal-arvores-2": {
-    "alt": "Velas árvore de Natal verdes e flocos de neve de cera",
-    "foco": "50% 50%",
-    "origem": "instagram:DRExzhUCmCW_02"
-  },
   "natal-bebida": {
     "alt": "Queimador em forma de copo amarelo com natas por cima, numa mesa de Natal",
     "foco": "50% 50%",
@@ -149,40 +139,20 @@
     "foco": "50% 50%",
     "origem": "instagram:Df2z44bEnxS_06"
   },
-  "natal-boneco-de-neve": {
-    "alt": "Vela boneco de neve branca sobre uma manta de malha",
-    "foco": "50% 50%",
-    "origem": "instagram:DRKvfG9Cku-_01"
-  },
-  "natal-carrossel": {
-    "alt": "Carrossel de gesso azul-água com cavalinhos, entre pinhas e neve",
-    "foco": "50% 50%",
-    "origem": "instagram:DRc0dVwirE5_01"
-  },
-  "natal-carrossel-2": {
-    "alt": "Carrossel de gesso com a tampa ao lado",
-    "foco": "50% 50%",
-    "origem": "instagram:DRc0dVwirE5_02"
-  },
   "natal-casinha": {
     "alt": "Queimador casinha de gengibre com telhado branco, ao lado de uma bota rosa com fósforos",
     "foco": "50% 50%",
     "origem": "instagram:Df2z44bEnxS_02"
   },
-  "natal-casinhas": {
-    "alt": "Casinha de gesso branca com janelas recortadas e uma luz acesa lá dentro",
-    "foco": "50% 50%",
-    "origem": "instagram:DRXqsuICjQl_02"
-  },
-  "natal-casinhas-2": {
-    "alt": "Duas casinhas de gesso brancas com corações recortados",
-    "foco": "50% 50%",
-    "origem": "instagram:DRXqsuICjQl_01"
-  },
   "natal-correio": {
     "alt": "Queimador em forma de marco do correio do Pai Natal, vermelho, sobre um tronco com pinhas e luzes",
     "foco": "50% 50%",
     "origem": "instagram:Df2z44bEnxS_01"
+  },
+  "natal-gengibre": {
+    "alt": "Velas boneco de gengibre em tons de rosa velho, entre pinheiros com neve",
+    "foco": "50% 50%",
+    "origem": "instagram:DRP697tiLex_01"
   },
   "natal-pai-natal": {
     "alt": "Queimador cara do Pai Natal com o gorro vermelho ao lado e wax melts rosa",
@@ -199,15 +169,90 @@
     "foco": "50% 50%",
     "origem": "instagram:Df2z44bEnxS_04"
   },
-  "natal-renas": {
-    "alt": "Velas em forma de rena, branca e castanha, com um sininho",
+  "natal26-anjinhos": {
+    "alt": "Dois anjinhos brancos com velas de chá acesas, num tronco à frente de um pinheiro com luzes",
     "foco": "50% 50%",
-    "origem": "instagram:DRNXQGNCjBJ_01"
+    "origem": "instagram:DgI7hXDqeLf_01"
   },
-  "natal-sagrada-familia": {
-    "alt": "Sagrada Família em gesso branco, em forma de arco",
+  "natal26-arvores": {
+    "alt": "Vela árvore de Natal verde ao lado de outra numa caixa com janela",
     "foco": "50% 50%",
-    "origem": "instagram:DRegJhUCn88_01"
+    "origem": "instagram:DgFjRdSiBOT_02"
+  },
+  "natal26-arvores-2": {
+    "alt": "Velas árvore de Natal em verde e branco, de vários tamanhos",
+    "foco": "50% 50%",
+    "origem": "instagram:DgFjRdSiBOT_03"
+  },
+  "natal26-arvores-3": {
+    "alt": "Velas árvore de Natal verde-água e caixa com janela",
+    "foco": "50% 50%",
+    "origem": "instagram:DgFjRdSiBOT_01"
+  },
+  "natal26-boneco-de-neve": {
+    "alt": "Vela boneco de neve branca ao lado de outra numa caixa com janela",
+    "foco": "50% 50%",
+    "origem": "instagram:DgGR7TFCkUk_01"
+  },
+  "natal26-boneco-de-neve-2": {
+    "alt": "Vela boneco de neve numa base com a placa Feliz Natal",
+    "foco": "50% 50%",
+    "origem": "instagram:DgGR7TFCkUk_02"
+  },
+  "natal26-carrossel": {
+    "alt": "Carrossel de Natal branco dentro de uma caixa de acrílico com laço, na mão",
+    "foco": "50% 50%",
+    "origem": "instagram:DgI8eOTKxPN_01"
+  },
+  "natal26-casinhas": {
+    "alt": "Casinhas brancas com janelas recortadas e luz acesa lá dentro, entre pinheiros",
+    "foco": "50% 50%",
+    "origem": "instagram:DgI71srKUu__01"
+  },
+  "natal26-cervo": {
+    "alt": "Velas cervo branca e castanha com sininho, ao lado de uma caixa com janela",
+    "foco": "50% 50%",
+    "origem": "instagram:DgH58BOiBeR_01"
+  },
+  "natal26-cervo-2": {
+    "alt": "Vela cervo castanha numa base com uma placa de Natal",
+    "foco": "50% 50%",
+    "origem": "instagram:DgH58BOiBeR_02"
+  },
+  "natal26-cidade": {
+    "alt": "Vela Cidade de Natal branca com casinhas e pinheiros em relevo",
+    "foco": "50% 50%",
+    "origem": "instagram:DgNYLa1CmhO_01"
+  },
+  "natal26-cidade-2": {
+    "alt": "Pormenor da vela Cidade de Natal: casinhas, pinheiros e um boneco de neve",
+    "foco": "50% 50%",
+    "origem": "instagram:DgNYLa1CmhO_02"
+  },
+  "natal26-estrela": {
+    "alt": "Estrela de Natal branca em forma de estrela cadente, com velas de chá",
+    "foco": "50% 50%",
+    "origem": "instagram:DgKzTZ8iupF_02"
+  },
+  "natal26-estrela-2": {
+    "alt": "Estrela de Natal branca com duas velas de chá acesas",
+    "foco": "50% 50%",
+    "origem": "instagram:DgKzTZ8iupF_01"
+  },
+  "natal26-pai-natal": {
+    "alt": "Vela Pai Natal sentado, branca, num tronco com neve",
+    "foco": "50% 50%",
+    "origem": "instagram:DgIw2LyiP4T_01"
+  },
+  "natal26-pai-natal-2": {
+    "alt": "Vela Pai Natal sentado numa base com uma placa de Natal",
+    "foco": "50% 50%",
+    "origem": "instagram:DgIw2LyiP4T_02"
+  },
+  "natal26-presepio": {
+    "alt": "Presépio branco em forma de arco, com a Sagrada Família em relevo",
+    "foco": "50% 50%",
+    "origem": "instagram:DgI7-e1KzVF_01"
   },
   "outono-abobora": {
     "alt": "Queimador abóbora laranja com estrelas recortadas e mini abóboras de cera",
@@ -239,6 +284,71 @@
     "foco": "50% 50%",
     "origem": "instagram:Dehm81Cxo9V_01"
   },
+  "pend-asas": {
+    "alt": "Pendente com asas brancas e laço bege, pendurado num pinheiro",
+    "foco": "50% 50%",
+    "origem": "instagram:Df7xFagqUtT_01"
+  },
+  "pend-auxiliar": {
+    "alt": "Pendente Feliz Natal querida Auxiliar, num pinheiro com luzes",
+    "foco": "50% 50%",
+    "origem": "instagram:DgBCivPCkeI_01"
+  },
+  "pend-conjunto": {
+    "alt": "Conjunto de oferta: vela Pai Natal e pendente para a professora numa caixa",
+    "foco": "50% 50%",
+    "origem": "instagram:Df_9147CtAp_02"
+  },
+  "pend-educadora": {
+    "alt": "Pendente Feliz Natal querida Educadora, num pinheiro com luzes",
+    "foco": "50% 50%",
+    "origem": "instagram:DgASbr1ispX_01"
+  },
+  "pend-feliz-natal": {
+    "alt": "Pendente redondo Feliz Natal com fita cor de pêssego, pendurado num pinheiro",
+    "foco": "50% 50%",
+    "origem": "instagram:Df78VCxina9_01"
+  },
+  "pend-feliz-natal-2": {
+    "alt": "Três pendentes Feliz Natal com fitas azul, laranja e vermelha",
+    "foco": "50% 50%",
+    "origem": "instagram:Df78VCxina9_03"
+  },
+  "pend-feliz-natal-3": {
+    "alt": "Caixa de oferta com uma vela árvore de Natal e um pendente Feliz Natal",
+    "foco": "50% 50%",
+    "origem": "instagram:Df78VCxina9_02"
+  },
+  "pend-mais-um-coracao": {
+    "alt": "Pendente em estrela Neste Natal bate mais um coração, com a silhueta de uma grávida",
+    "foco": "50% 50%",
+    "origem": "instagram:Df7wP7PqNXb_01"
+  },
+  "pend-primeiro-natal": {
+    "alt": "Pendente O meu Primeiro Natal com fita azul-clara, num pinheiro com luzes",
+    "foco": "50% 50%",
+    "origem": "instagram:Df9LVxUCsU6_01"
+  },
+  "pend-primeiro-natal-2": {
+    "alt": "Pendente O meu Primeiro Natal num cesto",
+    "foco": "50% 50%",
+    "origem": "instagram:Df9LVxUCsU6_02"
+  },
+  "pend-professora": {
+    "alt": "Pendente Feliz Natal querida Professora com uma árvore dourada, num pinheiro",
+    "foco": "50% 50%",
+    "origem": "instagram:Df_9147CtAp_01"
+  },
+  "snap-bengala-doce": {
+    "alt": "Snapbar rosa e branca com bengalas de Natal e framboesas",
+    "foco": "50% 50%",
+    "origem": "instagram:Df4tmMRCoTY_03"
+  },
+  "snap-biscoitos-da-avo": {
+    "alt": "Snapbar creme e castanha com bolachas de gengibre e canela",
+    "foco": "50% 50%",
+    "origem": "instagram:Df4tmMRCoTY_07"
+  },
   "snap-bonjour-paris": {
     "alt": "Snapbar branca com croissants, tangerinas e paus de baunilha",
     "foco": "50% 50%",
@@ -254,6 +364,16 @@
     "foco": "50% 50%",
     "origem": "instagram:De1ReNqqKUi_01"
   },
+  "snap-desejo-proibido": {
+    "alt": "Snapbar cor de vinho com frutos silvestres e especiarias",
+    "foco": "50% 50%",
+    "origem": "instagram:Df4tmMRCoTY_06"
+  },
+  "snap-doce-tradicao": {
+    "alt": "Snapbar creme com bolo de Natal, passas e frutos secos",
+    "foco": "50% 50%",
+    "origem": "instagram:Df4tmMRCoTY_04"
+  },
   "snap-maca-e-canela": {
     "alt": "Snapbar com maçãs vermelhas, paus de canela e caramelo",
     "foco": "50% 50%",
@@ -263,6 +383,21 @@
     "alt": "Snapbar verde e castanha com amêndoas, pistácios, cerejas e chocolate",
     "foco": "50% 50%",
     "origem": "instagram:De2MNgsK-9g_01"
+  },
+  "snap-natal-silvestre": {
+    "alt": "Snapbar rosa com morangos, framboesas e flores brancas",
+    "foco": "50% 50%",
+    "origem": "instagram:Df4tmMRCoTY_05"
+  },
+  "snap-pinheiros-de-natal": {
+    "alt": "Snapbar verde-menta com ramos de pinheiro, laranja e mel",
+    "foco": "50% 50%",
+    "origem": "instagram:Df4tmMRCoTY_02"
+  },
+  "snap-rolo-de-canela": {
+    "alt": "Snapbar castanha com rolos de canela, amêndoas e anis-estrelado",
+    "foco": "50% 50%",
+    "origem": "instagram:Df4tmMRCoTY_01"
   },
   "snap-sunday-in-cashmere": {
     "alt": "Snapbar branca com figos, alperces e folhas de chá",

@@ -1,0 +1,18 @@
+{
+  "nome": "Ambientadores de Natal",
+  "categoria": "decoracao",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "sobConsulta": true,
+  "precoDesde": 5.5,
+  "frase": "Bonitos e perfumados, nos 7 aromas de Natal, com vários modelos e fitas de cores para escolheres a combinação.",
+  "fotos": [
+    "ambientadores",
+    "ambientadores-2",
+    "ambientadores-3"
+  ],
+  "ordem": 90,
+  "publicado": true,
+  "destaque": false
+}

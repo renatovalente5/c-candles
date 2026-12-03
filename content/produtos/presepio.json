@@ -1,0 +1,31 @@
+{
+  "nome": "Presépio",
+  "categoria": "decoracao",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "preco": 4,
+  "frase": "Há tradições que não podem faltar no Natal: a Sagrada Família numa só peça, para qualquer cantinho da casa.",
+  "fotos": [
+    "natal26-presepio"
+  ],
+  "opcoes": [
+    {
+      "id": "caixa",
+      "nome": "Embalagem",
+      "valores": [
+        {
+          "nome": "Sem caixa",
+          "suplemento": 0
+        },
+        {
+          "nome": "Caixa de acrílico",
+          "suplemento": 3
+        }
+      ]
+    }
+  ],
+  "ordem": 60,
+  "publicado": true,
+  "destaque": false
+}

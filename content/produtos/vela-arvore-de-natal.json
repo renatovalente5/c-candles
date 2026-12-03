@@ -1,0 +1,20 @@
+{
+  "nome": "Vela Árvore de Natal",
+  "categoria": "velas",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "preco": 7,
+  "frase": "As famosas árvores de Natal em vela. Uma, duas ou várias? O difícil vai ser escolher.",
+  "fotos": [
+    "natal26-arvores-2",
+    "natal26-arvores",
+    "natal26-arvores-3"
+  ],
+  "detalhes": [
+    "Tamanho grande. Para outros tamanhos e modelos, pede por mensagem."
+  ],
+  "ordem": 70,
+  "publicado": true,
+  "destaque": false
+}

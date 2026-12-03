@@ -1,0 +1,15 @@
+{
+  "nome": "Pendente com asas",
+  "categoria": "decoracao",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "preco": 2,
+  "frase": "Para quem já não está fisicamente presente e continua a ter um lugar muito especial na árvore.",
+  "fotos": [
+    "pend-asas"
+  ],
+  "ordem": 130,
+  "publicado": true,
+  "destaque": false
+}

@@ -301,6 +301,12 @@ async function ligarFicha(form) {
   }
   form.addEventListener('change', (e) => {
     atualizar();
+    // Uma escolha com fotografia própria (ex.: Professora / Educadora / Auxiliar) leva a galeria a essa foto
+    const o = (p.opcoes || []).find((x) => e.target.name === `op-${x.id}`);
+    const f = o?.valores[Number(e.target.value)]?.foto;
+    const fig = f && $(`.galeria__foto[data-foto="${CSS.escape(f)}"]`);
+    const faixa = fig && fig.closest('[data-faixa]');
+    if (faixa) faixa.scrollTo({ left: [...faixa.children].indexOf(fig) * faixa.clientWidth, behavior: menosMovimento() ? 'auto' : 'smooth' });
     if (e.target.name === 'aroma') history.replaceState(null, '', `#aroma=${e.target.value}`);
   });
   texto?.addEventListener('input', () => { if (contador) contador.textContent = `${texto.value.length}/${texto.maxLength}`; });

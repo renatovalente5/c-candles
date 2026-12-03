@@ -1,0 +1,41 @@
+{
+  "nome": "Pendente «Feliz Natal, querida…»",
+  "categoria": "decoracao",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "preco": 2.5,
+  "frase": "Um obrigado de Natal para a professora, a educadora ou a auxiliar. Também há em conjunto com uma vela, com o preço consoante a peça: pede por mensagem.",
+  "fotos": [
+    "pend-professora",
+    "pend-educadora",
+    "pend-auxiliar",
+    "pend-conjunto"
+  ],
+  "opcoes": [
+    {
+      "id": "para",
+      "nome": "Para",
+      "valores": [
+        {
+          "nome": "Professora",
+          "suplemento": 0,
+          "foto": "pend-professora"
+        },
+        {
+          "nome": "Educadora",
+          "suplemento": 0,
+          "foto": "pend-educadora"
+        },
+        {
+          "nome": "Auxiliar",
+          "suplemento": 0,
+          "foto": "pend-auxiliar"
+        }
+      ]
+    }
+  ],
+  "ordem": 140,
+  "publicado": true,
+  "destaque": false
+}

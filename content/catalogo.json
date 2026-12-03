@@ -21,8 +21,8 @@
     {
       "id": "decoracao",
       "nome": "Decoração",
-      "frase": "Peças para os cantinhos da casa, de cada estação.",
-      "foto": "natal-casinhas"
+      "frase": "Pendentes, presépio, anjinhos e peças para os cantinhos da casa, de cada estação.",
+      "foto": "pend-feliz-natal"
     }
   ],
   "colecoes": [
@@ -236,7 +236,8 @@
         "Amêndoa",
         "Baunilha amanteigada",
         "Pão quente"
-      ]
+      ],
+      "foto": "snap-rolo-de-canela"
     },
     {
       "id": "pinheiros-de-natal",
@@ -251,7 +252,8 @@
         "Especiarias",
         "Caramelo",
         "Madeira"
-      ]
+      ],
+      "foto": "snap-pinheiros-de-natal"
     },
     {
       "id": "bengala-doce",
@@ -265,7 +267,8 @@
         "Framboesa",
         "Baunilha",
         "Tonka"
-      ]
+      ],
+      "foto": "snap-bengala-doce"
     },
     {
       "id": "doce-tradicao",
@@ -280,7 +283,8 @@
         "Frutos secos",
         "Açúcar mascavado",
         "Baunilha"
-      ]
+      ],
+      "foto": "snap-doce-tradicao"
     },
     {
       "id": "natal-silvestre",
@@ -295,7 +299,8 @@
         "Notas florais",
         "Baunilha",
         "Almíscar branco"
-      ]
+      ],
+      "foto": "snap-natal-silvestre"
     },
     {
       "id": "desejo-proibido",
@@ -309,7 +314,8 @@
         "Especiarias",
         "Baunilha",
         "Âmbar"
-      ]
+      ],
+      "foto": "snap-desejo-proibido"
     },
     {
       "id": "biscoitos-da-avo",
@@ -323,7 +329,8 @@
         "Gengibre",
         "Leite",
         "Baunilha"
-      ]
+      ],
+      "foto": "snap-biscoitos-da-avo"
     },
     {
       "id": "bombons-de-chocolate",

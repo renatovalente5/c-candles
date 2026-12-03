@@ -1,14 +1,29 @@
 {
-  "nome": "Carrossel",
+  "nome": "Carrossel de Natal",
   "categoria": "decoracao",
   "colecoes": [
     "natal-2026"
   ],
-  "sobConsulta": true,
-  "frase": "Inspirado nas cidades iluminadas: para o quarto dos mais pequenos ou para uma futura mamã.",
+  "preco": 12,
+  "frase": "Inspirado nos carrosséis das cidades iluminadas: um bocadinho dessa magia para a tua casa.",
   "fotos": [
-    "natal-carrossel",
-    "natal-carrossel-2"
+    "natal26-carrossel"
+  ],
+  "opcoes": [
+    {
+      "id": "caixa",
+      "nome": "Embalagem",
+      "valores": [
+        {
+          "nome": "Sem caixa",
+          "suplemento": 0
+        },
+        {
+          "nome": "Caixa de acrílico",
+          "suplemento": 1.5
+        }
+      ]
+    }
   ],
   "ordem": 70,
   "publicado": true,

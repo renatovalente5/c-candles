@@ -12,7 +12,7 @@ export const urlDaColecao = (id) => COLECAO_URL[id];
 
 // ── O que se mostra num cartão ──
 export function precoTexto(p) {
-  if (p.sobConsulta) return 'Preço sob consulta';
+  if (p.sobConsulta) return typeof p.precoDesde === 'number' ? `desde ${euro(p.precoDesde)}` : 'Preço sob consulta';
   const varia = opcoesDe(p).some((o) => o.valores.some((v) => v.suplemento > 0));
   return (varia ? 'desde ' : '') + euro(p.preco);
 }
@@ -119,7 +119,7 @@ export function inicio(d) {
 </div></section>
 
 <section class="seccao"><div class="contentor"><div class="sobre-inicio">
-  <div class="sobre-inicio__foto">${foto('natal-anjinhos', { sizes: '(max-width:900px) 92vw, 420px' })}</div>
+  <div class="sobre-inicio__foto">${foto('natal26-anjinhos', { sizes: '(max-width:900px) 92vw, 420px' })}</div>
   <div>${logoSimbolo(44)}<h2>Feito à mão, uma peça de cada vez</h2>
   <p>A C'Candles nasceu em 2023, em Oliveira de Azeméis, do gosto enorme da Cristiana Moreira por velas. Hoje são queimadores, aromas e lembranças que enchem casas e festas de cheirinho.</p>
   <a class="ligacao" href="${url('/sobre/')}">A nossa história ${seta()}</a></div>
@@ -147,12 +147,14 @@ function separadores(catalogo, atual) {
   const itens = [['Tudo', '/loja/', null], ['Natal', '/natal/', 'natal'], ...catalogo.categorias.map((c) => [c.nome, `/loja/${c.id}/`, c.id])];
   return `<nav class="separadores" data-separadores aria-label="Categorias"><ul>${itens.map(([n, h, id]) => `<li><a href="${url(h)}"${id === atual ? ' aria-current="page"' : ''}>${esc(n)}</a></li>`).join('')}</ul></nav>`;
 }
-const ordenar = (lista) => [...lista].sort((a, b) => (a.sobConsulta ? 1 : 0) - (b.sobConsulta ? 1 : 0) || (a.ordem ?? 500) - (b.ordem ?? 500));
+// A coleção que vem primeiro no catálogo (agora o Natal) vem primeiro nas listas; depois as peças sob consulta vão para o fim
+const posColecao = (p, cols) => Math.min(99, ...(p.colecoes || []).map((c) => cols.findIndex((x) => x.id === c)).filter((i) => i >= 0));
+const ordenar = (lista, cols = []) => [...lista].sort((a, b) => posColecao(a, cols) - posColecao(b, cols) || (a.sobConsulta ? 1 : 0) - (b.sobConsulta ? 1 : 0) || (a.ordem ?? 500) - (b.ordem ?? 500));
 
 export function loja(d, categoria = null) {
   const { catalogo } = d;
   const c = categoria ? catalogo.categorias.find((x) => x.id === categoria) : null;
-  const lista = ordenar(d.lista.filter((p) => !c || p.categoria === c.id));
+  const lista = ordenar(d.lista.filter((p) => !c || p.categoria === c.id), catalogo.colecoes);
   const caminho = c ? `/loja/${c.id}/` : '/loja/';
   const titulo = c ? c.nome : 'Loja';
   const frase = c ? c.frase : 'Queimadores, wax melts, velas e decoração, feitos à mão em Oliveira de Azeméis. Escolhe o aroma na ficha de cada peça.';
@@ -298,8 +300,8 @@ export function produto(d, p) {
     <button class="botao botao--largo" type="submit" data-botao-comprar>Adicionar ao carrinho · <span data-total>${euro(base / 100)}</span></button>
   </div>
 </form>` : `<div class="comprar comprar--consulta">
-  <p>Esta peça faz-se por encomenda: a cor, o aroma e o preço combinam-se por mensagem.</p>
-  <a class="botao botao--largo" href="${whatsapp(loja.whatsapp, `Olá! Gostava de saber o preço e a disponibilidade de: ${p.nome} (${url(caminho)})`)}" rel="noopener">${icone('whatsapp', 'icone icone--p')} Pedir pelo WhatsApp</a>
+  <p>${typeof p.precoDesde === 'number' ? `Há vários modelos e cores: escolhe o teu e o aroma por mensagem, e confirmamos o preço (desde ${euro(p.precoDesde)}).` : 'Esta peça faz-se por encomenda: a cor, o aroma e o preço combinam-se por mensagem.'}</p>
+  <a class="botao botao--largo" href="${whatsapp(loja.whatsapp, typeof p.precoDesde === 'number' ? `Olá! Gostava de encomendar: ${p.nome} (${url(caminho)})` : `Olá! Gostava de saber o preço e a disponibilidade de: ${p.nome} (${url(caminho)})`)}" rel="noopener">${icone('whatsapp', 'icone icone--p')} Pedir pelo WhatsApp</a>
 </div>`;
 
   const detalhes = [...(p.peso ? [`Peso: ${p.peso}`] : []), ...(p.detalhes || [])];
@@ -479,7 +481,7 @@ export function sobre(d) {
     <h1>Uma marca que nasceu de um gosto enorme por velas</h1>
     <p class="pagina-topo__frase">A C'Candles é da Cristiana Moreira. Começou em janeiro de 2023 com um pequeno projeto de velas, e a 28 de junho desse ano passou a ter nome e página.</p>
   </div>
-  <div class="pagina-topo__foto">${foto('natal-casinhas', { sizes: '(max-width:900px) 92vw, 520px', prioridade: true })}</div>
+  <div class="pagina-topo__foto">${foto('natal26-casinhas', { sizes: '(max-width:900px) 92vw, 520px', prioridade: true })}</div>
 </div></section>
 <section class="seccao seccao--primeira"><div class="contentor texto-largo">
   <div class="factos">
@@ -493,8 +495,8 @@ export function sobre(d) {
     <p>Se quiseres conhecer as peças ao vivo, a C'Candles está no Street Market de Oliveira de Azeméis a cada quinze dias. Para tudo o resto, há o <a href="${whatsapp(loja.whatsapp)}" rel="noopener">WhatsApp</a> e o <a href="https://www.instagram.com/${loja.instagram}/" rel="noopener">Instagram</a>.</p>
   </div>
 </div></section>
-<section class="seccao"><div class="contentor"><div class="galeria-ocasiao galeria-ocasiao--4">${['natal-anjinhos', 'natal-aldeia', 'lem-maes-raminho', 'natal-carrossel'].map((f) => `<div>${foto(f, { sizes: '(max-width:640px) 70vw, 300px' })}</div>`).join('')}</div></div></section>`;
-  return { caminho: '/sobre/', titulo: DESTINOS.sobre.titulo, descricao: DESTINOS.sobre.descricao, corpo, imagem: fotoJpg('natal-casinhas'), ld: [ldMigalhas([['Início', '/'], ['Sobre', '/sobre/']])] };
+<section class="seccao"><div class="contentor"><div class="galeria-ocasiao galeria-ocasiao--4">${['natal26-anjinhos', 'natal26-cidade', 'lem-maes-raminho', 'natal26-carrossel'].map((f) => `<div>${foto(f, { sizes: '(max-width:640px) 70vw, 300px' })}</div>`).join('')}</div></div></section>`;
+  return { caminho: '/sobre/', titulo: DESTINOS.sobre.titulo, descricao: DESTINOS.sobre.descricao, corpo, imagem: fotoJpg('natal26-casinhas'), ld: [ldMigalhas([['Início', '/'], ['Sobre', '/sobre/']])] };
 }
 
 export function ajuda(d) {
@@ -503,7 +505,7 @@ export function ajuda(d) {
     ['Qual é a diferença entre wax melts e snapbar?', 'Os dois derretem no queimador e perfumam a casa. Os wax melts são figurinhas de cera perfumada, em embalagens de 100 g. A snapbar é uma barra de 35 g dividida em quadradinhos: partes só o que precisas, e é a forma mais barata de experimentar um aroma novo.'],
     ['Quanto tempo dura o cheirinho?', 'Depende do tamanho da divisão e da quantidade de cera. Usa um ou dois quadradinhos (ou uma figurinha) de cada vez e repete a queima até o aroma acabar; quando acabar, troca a cera.'],
     ['Os queimadores levam vela?', 'Usam uma vela de réchaud (vela de chá) por baixo, que não vem incluída, a não ser que o diga a ficha.'],
-    ['Posso escolher a cor e o aroma das peças?', 'Nas peças por encomenda (como as abóboras, as árvores de Natal e as lembranças), sim: diz-nos o que preferes por WhatsApp e combinamos.'],
+    ['Posso escolher a cor e o aroma das peças?', 'Nas peças por encomenda (como as abóboras, os ambientadores e as lembranças), sim: diz-nos o que preferes por WhatsApp e combinamos.'],
     ['Quanto custam os portes?', `${loja.entrega.zonas.map((z) => `${z.nome}: ${z.portes ? euro(z.portes) : 'grátis'}`).join('; ')}. Os portes aparecem antes de pagares.`],
     ['Como posso pagar?', 'MB WAY, Multibanco, cartão, Apple Pay ou Google Pay, no fim da compra.'],
     ['Fazem lembranças para batizados e casamentos?', `Sim, é uma das coisas que mais fazemos. Vê as <a href="${url('/lembrancas/')}">lembranças</a> e pede o orçamento com a data e a quantidade.`],

@@ -4,10 +4,27 @@
   "colecoes": [
     "natal-2026"
   ],
-  "sobConsulta": true,
-  "frase": "Um boneco de neve de cera para dar um toque mágico à mesa de Natal.",
+  "preco": 4.9,
+  "frase": "Uma das figuras mais queridas do Natal, sozinha ou numa caixinha, pronta a oferecer.",
   "fotos": [
-    "natal-boneco-de-neve"
+    "natal26-boneco-de-neve",
+    "natal26-boneco-de-neve-2"
+  ],
+  "opcoes": [
+    {
+      "id": "caixa",
+      "nome": "Embalagem",
+      "valores": [
+        {
+          "nome": "Sem caixa",
+          "suplemento": 0
+        },
+        {
+          "nome": "Com caixa",
+          "suplemento": 0.6
+        }
+      ]
+    }
   ],
   "ordem": 80,
   "publicado": true,

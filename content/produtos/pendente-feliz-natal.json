@@ -1,0 +1,23 @@
+{
+  "nome": "Pendente perfumado Feliz Natal",
+  "categoria": "decoracao",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "preco": 3,
+  "frase": "Fica lindo na árvore e é um miminho para oferecer, sozinho ou a completar um presente.",
+  "fotos": [
+    "pend-feliz-natal",
+    "pend-feliz-natal-2",
+    "pend-feliz-natal-3"
+  ],
+  "personalizacao": {
+    "rotulo": "Cor da fita",
+    "ajuda": "Por exemplo: azul, vermelha, cor de pêssego.",
+    "obrigatoria": false,
+    "max": 40
+  },
+  "ordem": 100,
+  "publicado": true,
+  "destaque": false
+}

@@ -1,13 +1,13 @@
 {
-  "nome": "Anjinhos",
+  "nome": "Anjinhos com vela",
   "categoria": "decoracao",
   "colecoes": [
     "natal-2026"
   ],
-  "sobConsulta": true,
-  "frase": "Oferecer um anjinho é oferecer carinho, proteção e ternura.",
+  "preco": 6.9,
+  "frase": "Perfumados, perfeitos para decorar e com espaço para as velinhas que dão outro encanto à peça.",
   "fotos": [
-    "natal-anjinhos"
+    "natal26-anjinhos"
   ],
   "ordem": 50,
   "publicado": true,

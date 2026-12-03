@@ -1,0 +1,16 @@
+{
+  "nome": "Vela Pai Natal sentado",
+  "categoria": "velas",
+  "colecoes": [
+    "natal-2026"
+  ],
+  "preco": 6.15,
+  "frase": "Não há Natal sem o Pai Natal: a peça que faltava na decoração, ou a surpresa para quem adora esta época.",
+  "fotos": [
+    "natal26-pai-natal",
+    "natal26-pai-natal-2"
+  ],
+  "ordem": 90,
+  "publicado": true,
+  "destaque": false
+}
