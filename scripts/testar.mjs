@@ -52,7 +52,7 @@ conferir(preco('vela-cidade-de-natal').unitario === 830 && preco('vela-cidade-de
 conferir(preco('estrela-de-natal').unitario === 830, 'estrela 8,30 €');
 conferir(preco('vela-pai-natal-sentado').unitario === 615, 'Pai Natal sentado 6,15 €');
 conferir(preco('pendente-feliz-natal').unitario === 300 && preco('pendente-com-asas').unitario === 200 && preco('pendente-obrigada', { opcoes: { para: 2 } }).unitario === 250, 'pendentes 3,00 / 2,00 / 2,50 €');
-for (const a of catalogo.aromas.filter((x) => x.colecao === 'natal-2026' && x.id !== 'off-the-menu')) conferir(Boolean(a.foto && fotos[a.foto]), `o aroma ${a.id} tem a fotografia da snapbar`);
+for (const a of catalogo.aromas.filter((x) => x.colecao === 'natal-2026' && x.id !== 'bombons-de-chocolate')) conferir(Boolean(a.foto && fotos[a.foto]), `o aroma ${a.id} tem a fotografia da snapbar`);
 for (const [slug, p] of Object.entries(produtos)) for (const o of p.opcoes || []) for (const v of o.valores) if (v.foto) conferir(p.fotos.includes(v.foto), `${slug}: a escolha «${v.nome}» aponta para uma fotografia da galeria`);
 conferir(R.linhaDoCarrinho(produtos['vela-coffee-first'], { qtd: 0 }, catalogo.aromas).ok === false, 'quantidade 0 recusada');
 conferir(R.linhaDoCarrinho(produtos['vela-coffee-first'], { qtd: 51 }, catalogo.aromas).ok === false, 'quantidade 51 recusada');
