@@ -1,6 +1,6 @@
 // Contactos e páginas legais. Os dados da empresa e os portes vêm de content/loja.json (o que ainda não foi
 // dito aparece «[por confirmar: …]» na pré-visualização); os textos da lei vêm da legal-comum.
-// Regras do Renato: a identificação NÃO vai no rodapé (vai aqui: Contactos, Termos, Privacidade); o
+// Regras da casa: a identificação NÃO vai no rodapé (vai aqui: Contactos, Termos, Privacidade); o
 // Livro de Reclamações só no rodapé, discreto; o WhatsApp só como ligação, sem o número.
 import {
   COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO,

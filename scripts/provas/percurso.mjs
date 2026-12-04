@@ -1,6 +1,7 @@
 // O caminho de quem compra, no Chromium e no WebKit (telemóvel 390 e computador 1280).
-//   node scripts/provas/percurso.mjs <url-base>      (ex.: http://127.0.0.1:8977 ou https://renatovalente5.github.io/c-candles)
-const { chromium, webkit } = await import(process.env.PLAYWRIGHT || '/Users/renatovalente/Websites/carimbo/node_modules/playwright/index.mjs');
+//   node scripts/provas/percurso.mjs <url-base>      (ex.: http://127.0.0.1:8977, ou o endereço publicado)
+//   (o Playwright: PLAYWRIGHT=/caminho/node_modules/playwright/index.mjs, ou um instalado com npm install --no-save playwright)
+const { chromium, webkit } = await import(process.env.PLAYWRIGHT || 'playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:8977';
 let ok = 0;
 const falhas = [];

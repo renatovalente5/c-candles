@@ -1,7 +1,7 @@
 // Testes rápidos do conteúdo e das regras (correm antes de cada publicação):  node scripts/testar.mjs
 // O caminho da compra no browser prova-se à parte (Playwright, no Chromium e no WebKit).
 //
-// O CONTEÚDO MUDA NO PAINEL (backoffice.ccandles.pt): os preços, as fotografias, os produtos e os aromas são da
+// O CONTEÚDO MUDA NO PAINEL (o projeto c-candles-painel): os preços, as fotografias, os produtos e os aromas são da
 // Cristiana. No conteúdo de hoje confere-se só o que pararia ou estragaria o site (o que bloqueia, e um produto no site
 // que o gerador esconderia); um aviso, ou um produto fora do site («No site» desligado), não pára nada. As contas das
 // regras (as opções, os suplementos, o aroma, os portes) conferem-se nos preços das legendas do Instagram e do Word da
@@ -177,7 +177,7 @@ conferir(R.problemas({ ...conteudo, ficheiros }).every((p) => p.ecra), 'cada pro
     'em produção: os dados legais e os portes confirmados param a publicação');
 }
 
-// 9. Nada de frases proibidas pelo Renato nos textos do conteúdo
+// 9. Nada de frases proibidas nos textos do conteúdo
 const tudo = JSON.stringify({ loja, catalogo, produtos });
 conferir(!/obrigação de pagar/i.test(tudo), 'sem «obrigação de pagar»');
 conferir(!R.problemas.toString().includes('eco-friendly'), 'sem alegações ecológicas nas regras');
@@ -185,7 +185,7 @@ conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'se
 
 console.log(`${ok} testes certos${falhas.length ? `, ${falhas.length} falhas:\n - ` + falhas.join('\n - ') : ''}`);
 // As anotações (no GitHub Actions): os problemas do conteúdo com a frase das regras (o ecrã antes de «: »), como as do
-// gerador; o resto, com «(Só o Renato pode corrigir.)».
+// gerador; o resto, com «(Não se corrige no painel.)».
 if (falhas.length && process.env.GITHUB_ACTIONS === 'true') {
   const dados = (t) => String(t).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
   const propriedade = (t) => dados(t).replace(/:/g, '%3A').replace(/,/g, '%2C');
@@ -193,6 +193,6 @@ if (falhas.length && process.env.GITHUB_ACTIONS === 'true') {
   const doConteudoSo = [...new Map(doConteudo.map((p) => [p.chave, p])).values()];
   for (const p of doConteudoSo.slice(0, 10)) anotar(p.mensagem);
   const outras = falhas.filter((f) => !/^problemas (no conteúdo|com os ficheiros): /.test(f));
-  for (const f of outras.slice(0, Math.max(0, 10 - doConteudoSo.length))) anotar(`${f} (Só o Renato pode corrigir.)`);
+  for (const f of outras.slice(0, Math.max(0, 10 - doConteudoSo.length))) anotar(`${f} (Não se corrige no painel.)`);
 }
 process.exit(falhas.length ? 1 : 0);

@@ -1,5 +1,5 @@
 // AS PÁGINAS da loja. Cada função devolve { caminho, titulo, descricao, corpo, ... } para o layout.
-// Regras do Renato que aqui moram: categorias com a fotografia em destaque e o nome por baixo; sem secção de
+// Regras da casa que aqui moram: categorias com a fotografia em destaque e o nome por baixo; sem secção de
 // passos nem frase de fecho na página inicial; o cartão não compra (leva à ficha); separadores que são
 // páginas não voltam ao topo; as garantias uma vez só, no fim da página inicial; nada de informação repetida.
 import { url, esc, euro, foto, fotoJpg, fotoMedia, fotoPequena, icone, logoSimbolo, whatsapp, FOTOS } from './util.mjs';

@@ -1,11 +1,12 @@
 // Revê o site: todas as páginas do _site a 320, 390 e 1440 — erros na consola, pedidos falhados, transbordo,
 // imagens sem tamanho, campos < 16 px, alvos < 24 px — e capturas das páginas pedidas.
 //   node scripts/provas/rever.mjs <url-base> <pasta-capturas> ["/,/loja/"] [chromium|webkit]
-// (Playwright do carimbo; o _site tem de estar construído para a lista das páginas.)
+// (o Playwright: PLAYWRIGHT=…/playwright/index.mjs, ou um instalado com npm install --no-save playwright; o _site tem
+// de estar construído para a lista das páginas.)
 import { readdirSync, statSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const { chromium, webkit } = await import(process.env.PLAYWRIGHT || '/Users/renatovalente/Websites/carimbo/node_modules/playwright/index.mjs');
+const { chromium, webkit } = await import(process.env.PLAYWRIGHT || 'playwright');
 const [base, saida, capturar = '', motor = 'chromium'] = process.argv.slice(2);
 mkdirSync(saida, { recursive: true });
 const SITE = fileURLToPath(new URL('../../_site', import.meta.url));

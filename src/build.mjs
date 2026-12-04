@@ -27,7 +27,7 @@ function anotar(nivel, t) {
 }
 function parar(titulo, erros, { tecnico = false } = {}) {
   console.error(`${titulo}\n` + erros.map((e) => ' - ' + e).join('\n'));
-  for (const e of [...new Set(erros)].slice(0, 10)) anotar('error', tecnico ? `${e} (Só o Renato pode corrigir.)` : e);
+  for (const e of [...new Set(erros)].slice(0, 10)) anotar('error', tecnico ? `${e} (Não se corrige no painel.)` : e);
   process.exit(1);
 }
 
@@ -85,7 +85,7 @@ for (const [nome, f] of Object.entries(manifesto)) {
   const ficheiros = [...f.larguras.flatMap((w) => f.formatos.map((fmt) => `${nome}-${f.resumo}-${w}.${fmt}`)), `${nome}-${f.resumo}-${f.jpg}.jpg`];
   for (const x of ficheiros) cpSync(RAIZ + '.cache/imagens/' + x, SAIDA + 'assets/img/' + x);
 }
-// As miniaturas do painel (backoffice.ccandles.pt), com nomes que não mudam (nenhuma página as usa):
+// As miniaturas do painel (o projeto c-candles-painel), com nomes que não mudam (nenhuma página as usa):
 //   assets/painel/fotos/<nome>.webp      a miniatura (320 px no lado maior)
 //   assets/painel/grandes/<nome>.webp    a grande (1024 px: a janela de cada fotografia)
 for (const pasta of ['fotos', 'grandes']) mkdirSync(SAIDA + 'assets/painel/' + pasta, { recursive: true });

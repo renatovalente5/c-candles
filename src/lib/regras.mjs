@@ -1,7 +1,7 @@
 /* AS REGRAS DOS DADOS DA C'CANDLES, NUM SÓ SÍTIO.
  *
  * Quem as lê: o gerador do site (src/build.mjs), o carrinho no browser (assets/js/site.js recebe uma cópia
- * em assets/js/regras.mjs), o PAINEL (backoffice.ccandles.pt: uma cópia byte a byte, no browser e no Worker) e,
+ * em assets/js/regras.mjs), o PAINEL (o projeto c-candles-painel: uma cópia byte a byte, no browser e no Worker) e,
  * quando houver, o Worker dos pagamentos. Por isso é um ES module puro: nenhum import, nada de node:*, fs, process
  * ou require.
  *

@@ -1,12 +1,17 @@
-# A PRÉ-VISUALIZAÇÃO da loja C'Candles, no GitHub Pages: https://renatovalente5.github.io/c-candles/
+# A PUBLICAÇÃO da loja C'Candles no GitHub Pages, a cada envio para a main (e à mão: «Run workflow»).
 #
-# Cada envio para a main constrói o site com --base=/c-candles (noindex, sem pagamentos ligados: o finalizar
-# confere tudo e acaba numa janela de pré-visualização; os dados legais por escrever aparecem como
-# «[por confirmar: …]»). Quando houver domínio e pagamentos, o site passa para a Cloudflare.
+# O ENDEREÇO: o que o GitHub Pages dá ao repositório (https://<conta>.github.io/<repositório>/), ou o domínio da
+# loja. Escolhe-se nas variáveis do repositório (Settings → Secrets and variables → Actions → Variables): SITE_URL
+# (ex.: https://ccandles.pt) e, se for preciso, SITE_BASE («/» para a raiz). O scripts/endereco.mjs explica as
+# regras; o README diz como ligar um domínio próprio.
 #
-# O PAINEL (c-candles-painel, previsto em backoffice.ccandles.pt) grava no main e acompanha as corridas deste workflow:
-# o job «publicar» acabado bem quer dizer «publicado»; as razões de uma publicação parada são as anotações ::error do
-# imagens.py, do testar.mjs e do gerador. Os nomes deste ficheiro e dos jobs estão no painel (SITE_WORKFLOW).
+# O site sai em PRÉ-VISUALIZAÇÃO (noindex, sem pagamentos ligados: o finalizar confere tudo e acaba numa janela de
+# pré-visualização; os dados legais por escrever aparecem como «[por confirmar: …]»).
+#
+# O PAINEL grava no main e acompanha as corridas deste workflow: o job «publicar» acabado bem quer dizer
+# «publicado»; as razões de uma publicação parada são as anotações ::error do imagens.py, do testar.mjs e do
+# gerador. O nome deste ficheiro está no wrangler.toml do painel (SITE_WORKFLOW), e os nomes dos jobs e dos passos
+# nas baterias dele.
 name: Pré-visualização
 
 on:
@@ -50,14 +55,26 @@ jobs:
       - name: Testar
         run: node scripts/testar.mjs
       - name: Construir a pré-visualização
-        run: node src/build.mjs --base=/c-candles --site=https://renatovalente5.github.io --sem-imagens
-      - name: Conferir o que sai
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_BASE: ${{ vars.SITE_BASE }}
         run: |
           set -euo pipefail
+          SITE="$(node scripts/endereco.mjs site)"
+          BASE="$(node scripts/endereco.mjs base)"
+          echo "o site: ${SITE}${BASE}/"
+          node src/build.mjs --base="$BASE" --site="$SITE" --sem-imagens
+      - name: Conferir o que sai
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_BASE: ${{ vars.SITE_BASE }}
+        run: |
+          set -euo pipefail
+          BASE="$(node scripts/endereco.mjs base)"
           test -f _site/index.html || { echo "FALTA _site/index.html"; exit 1; }
           test -f _site/404.html   || { echo "FALTA _site/404.html"; exit 1; }
           grep -q 'name="robots" content="noindex' _site/index.html || { echo "a pré-visualização tem de ser noindex"; exit 1; }
-          grep -q 'data-base="/c-candles"' _site/index.html || { echo "falta a base /c-candles"; exit 1; }
+          grep -q "data-base=\"${BASE}\"" _site/index.html || { echo "falta a base «${BASE}»"; exit 1; }
           echo "ok: $(find _site -type f | wc -l | tr -d ' ') ficheiros"
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

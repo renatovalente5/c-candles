@@ -1,7 +1,7 @@
 // Capturas das propostas: telemóvel (390×844, página inteira) e computador (1440×900, primeiro ecrã e
 // página inteira), no Chromium. node propostas/capturar.mjs <url-base> <pasta-saida> a b c
 import { mkdirSync } from 'node:fs';
-const { chromium } = await import(process.env.PLAYWRIGHT || '/Users/renatovalente/Websites/carimbo/node_modules/playwright/index.mjs');
+const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const [base, saida, ...props] = process.argv.slice(2);
 mkdirSync(saida, { recursive: true });
 const browser = await chromium.launch();
