@@ -20,7 +20,7 @@ function pista(p) {
   if (p.sobConsulta) return '';
   if (p._notas?.length) return p._notas.join(' · ');
   if (p.categoria === 'queimadores') return 'Sozinho ou com wax';
-  if (p.aromas?.length && !opcoesDe(p).length) return `${p.peso ? p.peso + ' · ' : ''}${p.aromas.length} aromas`;
+  if (p.aromas?.length && !opcoesDe(p).length) return `${p.peso ? p.peso + ' · ' : ''}${(p._aromas || p.aromas).length} aromas`;
   if (p.peso) return `${p.peso}${p.detalhes?.[0]?.startsWith('Cerca de') ? ' · ' + p.detalhes[0].replace('Cerca de ', '').replace(' de queima.', '') : ''}`;
   return '';
 }
@@ -49,6 +49,12 @@ function piramide(a) {
 }
 const nomeColecao = (catalogo, id) => catalogo.colecoes.find((c) => c.id === id)?.nome || '';
 const curtoColecao = (id) => (id === 'natal-2026' ? 'Natal' : 'Outono');
+// O preço de um produto no site (o painel muda-o: as ligações «Snapbar · 4,00 €» leem-no daqui), ou null.
+const precoDoProduto = (catalogo, slug) => { const p = catalogo._produtos?.[slug]; return p && compravel(p) ? p.preco : null; };
+// Os números das frases, por extenso (os aromas que saem com «disponivel: false» deixam de contar).
+const EXTENSO = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezasseis', 'dezassete', 'dezoito', 'dezanove', 'vinte'];
+const porExtenso = (n) => EXTENSO[n] ?? String(n);
+const comMaiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 // ═════════════════════════════ PÁGINA INICIAL ═════════════════════════════
 export function inicio(d) {
@@ -57,7 +63,13 @@ export function inicio(d) {
   const daNatal = d.lista.filter((p) => p.colecoes?.includes('natal-2026'));
   const destaques = ['queimador-correio-do-pai-natal', 'queimador-rena', 'queimador-pai-natal', 'queimador-biscoitos-de-natal'].map((s) => produtos[s]).filter(Boolean);
   const sub = { queimadores: `${d.lista.filter((p) => p.categoria === 'queimadores').length} modelos`, 'wax-melts': `${catalogo.aromas.length} aromas`, velas: `${d.lista.filter((p) => p.categoria === 'velas').length} velas`, decoracao: `${d.lista.filter((p) => p.categoria === 'decoracao').length} peças` };
-  const a = catalogo.aromas.find((x) => x.id === 'sunday-in-cashmere');
+  // O aroma em destaque: o Sunday in Cashmere (ou, se saiu, o primeiro com fotografia)
+  const a = catalogo.aromas.find((x) => x.id === 'sunday-in-cashmere') || catalogo.aromas.find((x) => x.foto);
+  const formatosDe = (x) => [
+    precoDoProduto(catalogo, 'snapbar') !== null ? `<a href="${url(`/produtos/snapbar/#aroma=${x.id}`)}">Snapbar · ${euro(precoDoProduto(catalogo, 'snapbar'))}</a>` : '',
+    catalogo._velas.has(`vela-${x.id}`) && precoDoProduto(catalogo, `vela-${x.id}`) !== null ? `<a href="${url(`/produtos/vela-${x.id}/`)}">Vela · ${euro(precoDoProduto(catalogo, `vela-${x.id}`))}</a>` : '',
+  ].join('');
+  const nNatal = catalogo.aromas.filter((x) => x.colecao === 'natal-2026').length;
   const pills = (col) => catalogo.aromas.filter((x) => x.colecao === col).map((x) => `<a class="pilula" href="${url(`/aromas/#${x.id}`)}" style="--c:${x.cor}"><i aria-hidden="true"></i>${esc(x.nome)}</a>`).join('');
   const anel = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="circ" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs><text><textPath href="#circ">Feito à mão · Oliveira de Azeméis ·</textPath></text></svg>`;
   const corpo = `
@@ -65,7 +77,7 @@ export function inicio(d) {
   <div class="capa__texto">
     <p class="etiqueta">Natal 2026 · Edição limitada</p>
     <h1>O Natal mais <em>cheiroso</em> de sempre.</h1>
-    <p class="capa__frase">Queimadores novos e oito aromas de Natal, feitos à mão em Oliveira de Azeméis e em quantidades limitadas.</p>
+    <p class="capa__frase">Queimadores novos e ${porExtenso(nNatal)} aromas de Natal, feitos à mão em Oliveira de Azeméis e em quantidades limitadas.</p>
     <div class="botoes"><a class="botao" href="${url('/natal/')}">Ver a coleção de Natal ${seta()}</a><a class="botao botao--claro" href="${url('/aromas/')}">Conhecer os aromas</a></div>
   </div>
   <div class="capa__fotos">
@@ -88,19 +100,19 @@ export function inicio(d) {
 <section class="seccao"><div class="contentor aromas-inicio">
   <div>
     ${cabeca({ etiqueta: `${catalogo.aromas.length} aromas`, titulo: 'Escolhe o teu <em>cheirinho</em>', frase: 'Cada aroma tem notas de saída, de coração e de fundo. Em snapbar, wax melts ou vela.' })}
-    <p class="aromas-inicio__grupo">Natal</p><div class="pilulas">${pills('natal-2026')}</div>
-    <p class="aromas-inicio__grupo">Outono</p><div class="pilulas">${pills('outono-2026')}</div>
+    ${pills('natal-2026') ? `<p class="aromas-inicio__grupo">Natal</p><div class="pilulas">${pills('natal-2026')}</div>` : ''}
+    ${pills('outono-2026') ? `<p class="aromas-inicio__grupo">Outono</p><div class="pilulas">${pills('outono-2026')}</div>` : ''}
   </div>
-  <article class="aroma-destaque">
+  ${a ? `<article class="aroma-destaque">
     <div class="aroma-destaque__foto">${foto(a.foto, { sizes: '(max-width:900px) 92vw, 300px', alt: '' })}</div>
     <div class="aroma-destaque__texto">
       <p class="etiqueta">O mais pedido</p>
       <h3>${esc(a.nome)}</h3>
       <p>${esc(a.frase)}</p>
       ${piramide(a)}
-      <div class="formatos"><a href="${url(`/produtos/snapbar/#aroma=${a.id}`)}">Snapbar · ${euro(4)}</a><a href="${url('/produtos/vela-sunday-in-cashmere/')}">Vela · ${euro(13.5)}</a></div>
+      <div class="formatos">${formatosDe(a)}</div>
     </div>
-  </article>
+  </article>` : ''}
 </div></section>
 
 <section class="seccao"><div class="contentor lembrancas-inicio">
@@ -196,11 +208,11 @@ export function colecao(d, id) {
   </div>
   <div class="colecao-capa__fotos">${c.fotos.slice(0, 3).map((f, i) => `<div class="colecao-capa__f${i + 1}">${foto(f, { sizes: i ? '(max-width:900px) 30vw, 220px' : '(max-width:900px) 60vw, 420px', prioridade: i === 0 })}</div>`).join('')}</div>
 </div></section>
-<section class="seccao seccao--primeira"><div class="contentor">
+${aromas.length ? `<section class="seccao seccao--primeira"><div class="contentor">
   ${cabeca({ etiqueta: `${aromas.length} aromas`, titulo: `Os aromas de ${curtoColecao(id)}`, frase: 'Em snapbar de 35 g ou wax melts de 100 g. Toca num aroma para o escolher.' })}
   <div class="fila-aromas">${aromas.map((a) => cartaoAroma(a, catalogo)).join('')}</div>
 </div></section>
-<section class="seccao" id="pecas"><div class="contentor">
+` : ''}<section class="seccao${aromas.length ? '' : ' seccao--primeira'}" id="pecas"><div class="contentor">
   ${cabeca({ titulo: 'As peças da coleção' })}
   ${grelha(lista)}
 </div></section>`;
@@ -217,7 +229,7 @@ function cartaoAroma(a, catalogo, { comFormatos = true } = {}) {
     <h3>${esc(a.nome)}</h3>
     <p class="aroma__frase">${esc(a.frase)}</p>
     ${piramide(a)}
-    ${comFormatos ? `<div class="formatos"><a href="${url(`/produtos/snapbar/#aroma=${a.id}`)}">Snapbar · ${euro(4)}</a><a href="${url(`/produtos/wax-melts/#aroma=${a.id}`)}">Wax melts · ${euro(6.4)}</a>${catalogo._velas.has(vela) ? `<a href="${url(`/produtos/${vela}/`)}">Vela · ${euro(13.5)}</a>` : ''}</div>` : ''}
+    ${comFormatos ? `<div class="formatos">${[['snapbar', 'Snapbar'], ['wax-melts', 'Wax melts']].map(([s, n]) => (precoDoProduto(catalogo, s) !== null ? `<a href="${url(`/produtos/${s}/#aroma=${a.id}`)}">${n} · ${euro(precoDoProduto(catalogo, s))}</a>` : '')).join('')}${catalogo._velas.has(vela) && precoDoProduto(catalogo, vela) !== null ? `<a href="${url(`/produtos/${vela}/`)}">Vela · ${euro(precoDoProduto(catalogo, vela))}</a>` : ''}</div>` : ''}
   </div>
 </article>`;
 }
@@ -225,15 +237,17 @@ function cartaoAroma(a, catalogo, { comFormatos = true } = {}) {
 // ═════════════════════════════ AROMAS ═════════════════════════════
 export function aromas(d) {
   const { catalogo } = d;
-  const grupo = (id) => `<section class="seccao${id === 'natal-2026' ? ' seccao--primeira' : ''}" id="${id === 'natal-2026' ? 'natal' : 'outono'}"><div class="contentor">
+  const tem = (id) => catalogo.aromas.some((a) => a.colecao === id);
+  const primeiro = ['natal-2026', 'outono-2026'].find(tem);
+  const grupo = (id) => (!tem(id) ? '' : `<section class="seccao${id === primeiro ? ' seccao--primeira' : ''}" id="${id === 'natal-2026' ? 'natal' : 'outono'}"><div class="contentor">
   ${cabeca({ etiqueta: catalogo.colecoes.find((c) => c.id === id).etiqueta, titulo: esc(nomeColecao(catalogo, id)) })}
   <div class="grelha-aromas">${catalogo.aromas.filter((a) => a.colecao === id).map((a) => cartaoAroma(a, catalogo)).join('')}</div>
-</div></section>`;
+</div></section>`);
   const corpo = `
 <section class="pagina-topo"><div class="contentor">
   <h1>Os aromas</h1>
-  <p class="pagina-topo__frase">Dezasseis cheirinhos, cada um com notas de saída, de coração e de fundo. O mesmo aroma serve a snapbar, os wax melts e, em alguns, a vela.</p>
-  <nav class="saltos" aria-label="Coleções de aromas"><a href="#natal">Natal</a><a href="#outono">Outono</a><a href="${url('/ajuda/#como-usar')}">Como usar wax melts</a></nav>
+  <p class="pagina-topo__frase">${comMaiuscula(porExtenso(catalogo.aromas.length))} cheirinhos, cada um com notas de saída, de coração e de fundo. O mesmo aroma serve a snapbar, os wax melts e, em alguns, a vela.</p>
+  <nav class="saltos" aria-label="Coleções de aromas">${tem('natal-2026') ? '<a href="#natal">Natal</a>' : ''}${tem('outono-2026') ? '<a href="#outono">Outono</a>' : ''}<a href="${url('/ajuda/#como-usar')}">Como usar wax melts</a></nav>
 </div></section>
 ${grupo('natal-2026')}
 ${grupo('outono-2026')}`;
@@ -247,7 +261,7 @@ export function produto(d, p) {
   const caminho = `/produtos/${p.slug}/`;
   const ops = opcoesDe(p);
   const modo = modoDoAroma(p);
-  const aromaFixo = p.aroma ? catalogo.aromas.find((a) => a.id === p.aroma) : null;
+  const aromaFixo = p.aroma ? (catalogo._todosAromas || catalogo.aromas).find((a) => a.id === p.aroma) : null;
   const base = typeof p.preco === 'number' ? centimos(p.preco) : 0;
   const etiqueta = p.colecoes?.length ? `${p.colecoes.map((c) => catalogo.colecoes.find((x) => x.id === c)?.etiqueta.replace('Coleção de ', '')).join(' · ')}${p.limitada ? ' · Edição limitada' : ''}` : esc(cat.nome);
 
@@ -263,7 +277,7 @@ export function produto(d, p) {
   const valorTexto = (o, v, i) => {
     if (o.id === 'levar') {
       const total = base + v.suplemento;
-      const soma = base + (v.nome.startsWith('Snapbar') ? 400 : v.nome.startsWith('Wax') ? 640 : 0);
+      const soma = base + centimos((v.nome.startsWith('Snapbar') ? precoDoProduto(catalogo, 'snapbar') : v.nome.startsWith('Wax') ? precoDoProduto(catalogo, 'wax-melts') : 0) ?? 0);
       const poupa = v.suplemento && soma > total ? `<small>poupas ${euro((soma - total) / 100)}</small>` : '';
       const mini = v.nome.startsWith('Snapbar') && fotoSnap && FOTOS[fotoSnap] ? `<img class="opcao__miniatura" data-mini-snap src="${fotoPequena(fotoSnap)}" alt="" width="40" height="40" loading="lazy">` : '';
       return `${mini}<span class="opcao__nome">${esc(v.nome)}</span><span class="opcao__preco">${euro(total / 100)}${poupa}</span>`;
@@ -314,7 +328,7 @@ export function produto(d, p) {
   let combinaFrase = '';
   if (p.categoria === 'queimadores') { combina = ['snapbar', 'wax-melts']; combinaTitulo = 'Completa com <em>wax</em>'; combinaFrase = 'O queimador funciona com wax melts ou com snapbar. O aroma escolhe-se na ficha de cada um.'; }
   else if (p.categoria === 'wax-melts') { combina = ['queimador-pai-natal', 'queimador-abobora', 'queimador-casinha-de-gengibre', 'queimador-nuvem']; combinaTitulo = 'Completa com um <em>queimador</em>'; }
-  else if (p.categoria === 'velas' && p.aroma) { combina = ['snapbar', 'wax-melts']; combinaTitulo = 'O mesmo aroma noutros <em>formatos</em>'; combinaFrase = `${esc(aromaFixo?.nome || '')} também existe em snapbar e em wax melts, para usar num queimador.`; }
+  else if (p.categoria === 'velas' && p.aroma && catalogo.aromas.some((a) => a.id === p.aroma)) { combina = ['snapbar', 'wax-melts']; combinaTitulo = 'O mesmo aroma noutros <em>formatos</em>'; combinaFrase = `${esc(aromaFixo?.nome || '')} também existe em snapbar e em wax melts, para usar num queimador.`; }
   else combina = d.lista.filter((x) => x.categoria === p.categoria && x.slug !== p.slug).slice(0, 4).map((x) => x.slug);
   const combinaLista = combina.map((s) => d.produtos[s]).filter((x) => x && x.slug !== p.slug);
   const parecidos = d.lista.filter((x) => x.categoria === p.categoria && x.slug !== p.slug && !combina.includes(x.slug)).slice(0, 4);
@@ -486,7 +500,7 @@ export function sobre(d) {
 <section class="seccao seccao--primeira"><div class="contentor texto-largo">
   <div class="factos">
     <div><b>2023</b><span>O primeiro ano, com uma feira de Natal logo a seguir</span></div>
-    <div><b>16</b><span>Aromas em 2026, de Sunday in Cashmere a Biscoitos da Avó</span></div>
+    <div><b>${d.catalogo.aromas.length}</b><span>Aromas em 2026, de Sunday in Cashmere a Biscoitos da Avó</span></div>
     <div><b>15 em 15 dias</b><span>No Street Market de Oliveira de Azeméis</span></div>
   </div>
   <div class="texto">

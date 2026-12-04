@@ -3,6 +3,10 @@
 # Cada envio para a main constrói o site com --base=/c-candles (noindex, sem pagamentos ligados: o finalizar
 # confere tudo e acaba numa janela de pré-visualização; os dados legais por escrever aparecem como
 # «[por confirmar: …]»). Quando houver domínio e pagamentos, o site passa para a Cloudflare.
+#
+# O PAINEL (c-candles-painel, previsto em backoffice.ccandles.pt) grava no main e acompanha as corridas deste workflow:
+# o job «publicar» acabado bem quer dizer «publicado»; as razões de uma publicação parada são as anotações ::error do
+# imagens.py, do testar.mjs e do gerador. Os nomes deste ficheiro e dos jobs estão no painel (SITE_WORKFLOW).
 name: Pré-visualização
 
 on:

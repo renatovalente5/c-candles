@@ -1,7 +1,9 @@
 // Gera o site em _site/:  node src/build.mjs [--base=/c-candles] [--site=https://…] [--producao]
 // Antes: python3 scripts/imagens.py (as fotografias em versões web, com cache).
-// O conteúdo está em content/ (loja, catálogo, produtos, fotografias) e as regras em src/lib/regras.mjs:
-// um problema que «bloqueia» pára o build; um que «neutraliza» esconde só aquele produto.
+// O conteúdo está em content/ (loja, catálogo, produtos, fotografias; o painel edita-o) e as regras em
+// src/lib/regras.mjs: um problema que «bloqueia» pára o build; um que «neutraliza» esconde só aquele produto; um que
+// «avisa» só se escreve. No GitHub Actions, cada problema vai também como anotação (::error / ::warning): é o que o
+// painel lê para dizer porque é que a publicação parou (o site publicado fica como estava).
 import { mkdirSync, rmSync, writeFileSync, cpSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -15,6 +17,20 @@ import { paginasDeTexto } from './textos.mjs';
 const SAIDA = RAIZ + '_site/';
 const ler = (f) => JSON.parse(lerTexto(f));
 
+const NO_CI = process.env.GITHUB_ACTIONS === 'true';
+const escaparDados = (t) => String(t).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+const escaparPropriedade = (t) => escaparDados(t).replace(/:/g, '%3A').replace(/,/g, '%2C');
+function anotar(nivel, t) {
+  if (!NO_CI) return;
+  const m = /^([^:]{3,80}?): (.+)$/s.exec(String(t));
+  console.log(m ? `::${nivel} title=${escaparPropriedade(m[1])}::${escaparDados(m[2])}` : `::${nivel}::${escaparDados(t)}`);
+}
+function parar(titulo, erros, { tecnico = false } = {}) {
+  console.error(`${titulo}\n` + erros.map((e) => ' - ' + e).join('\n'));
+  for (const e of [...new Set(erros)].slice(0, 10)) anotar('error', tecnico ? `${e} (Só o Renato pode corrigir.)` : e);
+  process.exit(1);
+}
+
 // ── O conteúdo ──
 const loja = ler(R.FICHEIROS.loja);
 const catalogo = ler(R.FICHEIROS.catalogo);
@@ -23,16 +39,18 @@ const produtos = Object.fromEntries(readdirSync(RAIZ + R.PASTAS.produtos).filter
   .map((f) => [f.slice(0, -5), { slug: f.slice(0, -5), ...ler(`${R.PASTAS.produtos}/${f}`) }]));
 
 // ── As regras ──
-const problemas = R.problemas({ loja, catalogo, produtos, fotos });
-const bloqueiam = problemas.filter((p) => p.classe === 'bloqueia');
+// Com o que há em media/fotos/: as regras conferem também que cada fotografia usada existe e tem descrição (sem isto, o
+// gerador parava a meio, sem dizer porquê ao painel).
+const ficheiros = { fotos: (existsSync(RAIZ + R.PASTAS.fotos) ? readdirSync(RAIZ + R.PASTAS.fotos) : []).filter((f) => /\.jpg$/i.test(f)).map((f) => f.replace(/\.jpg$/i, '')) };
+const problemas = R.problemas({ loja, catalogo, produtos, fotos, ficheiros });
 for (const p of problemas) console.log(`  ${p.classe === 'avisa' ? '!' : '×'} ${p.mensagem}`);
-if (bloqueiam.length) { console.error('O site não se constrói:\n' + bloqueiam.map((p) => ' - ' + p.mensagem).join('\n')); process.exit(1); }
+const bloqueiam = problemas.filter((p) => p.classe === 'bloqueia');
+if (bloqueiam.length) parar(`A publicação parou: ${bloqueiam.length === 1 ? 'um problema' : `${bloqueiam.length} problemas`} no conteúdo.`, bloqueiam.map((p) => p.mensagem));
+for (const p of problemas.filter((x) => x.classe !== 'bloqueia')) anotar('warning', p.mensagem);
 const escondidos = new Set(problemas.filter((p) => p.classe === 'neutraliza').map((p) => p.chave.split(':')[1]));
 if (PRODUCAO) {
-  const e = loja.empresa;
-  const falta = ['nome', 'nif', 'morada', 'email'].filter((k) => !e?.[k]);
-  if (falta.length) { console.error('Em produção faltam os dados legais da loja: ' + falta.join(', ')); process.exit(1); }
-  if (loja.entrega.porConfirmar) { console.error('Em produção os portes têm de estar confirmados (entrega.porConfirmar).'); process.exit(1); }
+  const erros = R.problemasDeProducao(loja).map((p) => p.mensagem);
+  if (erros.length) parar('Em produção, a lei pede estes dados:', erros);
 }
 
 // ── As fotografias (python3 scripts/imagens.py) ──
@@ -42,10 +60,17 @@ carregarFotos(fotos);
 const lista = Object.values(produtos).filter((p) => R.noSite(p) && !escondidos.has(p.slug)).sort((a, b) => (a.ordem ?? 500) - (b.ordem ?? 500));
 const visiveis = Object.fromEntries(lista.map((p) => [p.slug, p]));
 catalogo._velas = new Set(lista.filter((p) => p.categoria === 'velas').map((p) => p.slug));
+catalogo._produtos = visiveis;   // os preços que as páginas dos aromas mostram (a snapbar, os wax melts, as velas)
 for (const p of lista) {
   const ar = p.aroma && catalogo.aromas.find((x) => x.id === p.aroma);
   if (ar) p._notas = (ar.piramide ? [...ar.piramide.saida, ...ar.piramide.coracao, ...ar.piramide.fundo] : ar.notas).slice(0, 3);
 }
+// Os aromas com «disponivel: false» saem das escolhas, da página dos aromas e do catálogo do browser; o aroma fixo de uma
+// vela continua a ler-se (catalogo._todosAromas).
+catalogo._todosAromas = catalogo.aromas;
+catalogo.aromas = catalogo.aromas.filter(R.disponivel);
+const aVenda = new Set(catalogo.aromas.map((a) => a.id));
+for (const p of lista) if (Array.isArray(p.aromas)) p._aromas = p.aromas.filter((id) => aVenda.has(id));
 const d = { loja, catalogo, produtos: visiveis, lista };
 
 // ── A saída ──
@@ -59,6 +84,17 @@ for (const [nome, f] of Object.entries(manifesto)) {
   if (!FOTOS[nome]) continue;
   const ficheiros = [...f.larguras.flatMap((w) => f.formatos.map((fmt) => `${nome}-${f.resumo}-${w}.${fmt}`)), `${nome}-${f.resumo}-${f.jpg}.jpg`];
   for (const x of ficheiros) cpSync(RAIZ + '.cache/imagens/' + x, SAIDA + 'assets/img/' + x);
+}
+// As miniaturas do painel (backoffice.ccandles.pt), com nomes que não mudam (nenhuma página as usa):
+//   assets/painel/fotos/<nome>.webp      a miniatura (320 px no lado maior)
+//   assets/painel/grandes/<nome>.webp    a grande (1024 px: a janela de cada fotografia)
+for (const pasta of ['fotos', 'grandes']) mkdirSync(SAIDA + 'assets/painel/' + pasta, { recursive: true });
+for (const [nome, f] of Object.entries(manifesto)) {
+  if (!FOTOS[nome] || !Array.isArray(f.painel)) continue;
+  for (const x of f.painel) {
+    const destino = x.startsWith('miniatura-') ? `fotos/${x.slice('miniatura-'.length)}` : x.startsWith('grande-') ? `grandes/${x.slice('grande-'.length)}` : null;
+    if (destino) cpSync(RAIZ + '.cache/imagens/' + x, SAIDA + 'assets/painel/' + destino);
+  }
 }
 
 // A versão de cada ficheiro (o GitHub Pages guarda tudo 10 minutos em cache: o «?v=» muda com o conteúdo)
@@ -99,7 +135,7 @@ for (const pg of paginas) {
   writeFileSync(destino, html);
   for (const f of procurarFrasesProibidas(html)) frases.push(`${pg.caminho}: ${f.frase || f}`);
 }
-if (frases.length) { console.error('Frases proibidas (legal-comum):\n' + frases.join('\n')); process.exit(1); }
+if (frases.length) parar('Frases proibidas (legal-comum):', frases, { tecnico: true });
 
 // ── robots.txt e sitemap (só as páginas de destino; as legais ficam de fora, com noindex) ──
 const indexaveis = paginas.filter((p) => p.indexar !== false && !p.caminho.endsWith('.html'));

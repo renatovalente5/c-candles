@@ -1,26 +1,71 @@
 // Testes rápidos do conteúdo e das regras (correm antes de cada publicação):  node scripts/testar.mjs
 // O caminho da compra no browser prova-se à parte (Playwright, no Chromium e no WebKit).
+//
+// O CONTEÚDO MUDA NO PAINEL (backoffice.ccandles.pt): os preços, as fotografias, os produtos e os aromas são da
+// Cristiana. No conteúdo de hoje confere-se só o que pararia ou estragaria o site (o que bloqueia, e um produto no site
+// que o gerador esconderia); um aviso, ou um produto fora do site («No site» desligado), não pára nada. As contas das
+// regras (as opções, os suplementos, o aroma, os portes) conferem-se nos preços das legendas do Instagram e do Word da
+// Cristiana, CONGELADOS AQUI como estavam a 4 dez 2026: um preço novo no painel nunca pára a publicação. No GitHub
+// Actions, cada falha vai também como anotação (::error), como as do gerador: é o que o painel lê para dizer porque é
+// que a publicação parou.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const ler = (f) => JSON.parse(readFileSync(RAIZ + f, 'utf8'));
-const loja = ler('content/loja.json');
-const catalogo = ler('content/catalogo.json');
-const fotos = ler('content/fotos.json');
-const produtos = Object.fromEntries(readdirSync(RAIZ + 'content/produtos').filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), ler('content/produtos/' + f)]));
+const loja = ler(R.FICHEIROS.loja);
+const catalogo = ler(R.FICHEIROS.catalogo);
+const fotos = ler(R.FICHEIROS.fotos);
+const produtos = Object.fromEntries(readdirSync(RAIZ + R.PASTAS.produtos).filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), { slug: f.slice(0, -5), ...ler(`${R.PASTAS.produtos}/${f}`) }]));
 
 let ok = 0;
 const falhas = [];
 const conferir = (cond, msg) => (cond ? ok++ : falhas.push(msg));
 
-// 1. Nenhum problema que bloqueie ou esconda produtos
-const probs = R.problemas({ loja, catalogo, produtos, fotos });
-conferir(!probs.some((p) => p.classe !== 'avisa'), 'problemas no conteúdo: ' + probs.map((p) => p.mensagem).join(' | '));
+// 1. O conteúdo de hoje: nada que bloqueie, e nenhum produto no site escondido (também com o que há em media/fotos/,
+//    como o gerador). Os avisos e os produtos fora do site não contam: o painel deixa gravá-los, e o gerador segue.
+const conteudo = { loja, catalogo, produtos, fotos };
+const nomesEm = (pasta) => { try { return readdirSync(RAIZ + pasta); } catch { return []; } };
+const ficheiros = { fotos: nomesEm(R.PASTAS.fotos).filter((f) => /\.jpg$/i.test(f)).map((f) => f.replace(/\.jpg$/i, '')) };
+const paramOSite = (lista) => lista.filter((p) => p.classe === 'bloqueia' || (p.classe === 'neutraliza' && R.noSite(produtos[String(p.chave).split(':')[1]])));
+const doConteudo = [];
+for (const [lista, oQue] of [[R.problemas(conteudo), 'problemas no conteúdo'], [R.problemas({ ...conteudo, ficheiros }), 'problemas com os ficheiros']]) {
+  const maus = paramOSite(lista);
+  doConteudo.push(...maus);
+  conferir(!maus.length, `${oQue}: ${maus.map((p) => p.mensagem).join(' | ')}`);
+}
 
-// 2. Os preços das legendas do Instagram (out–nov 2026)
-const preco = (slug, escolha = {}) => R.conferirEscolha(produtos[slug], escolha, catalogo.aromas);
+// 2. As contas das regras, nos preços de 4 dez 2026 (legendas do Instagram de out–nov e o Word da Cristiana de 2 dez),
+//    congelados aqui: só os campos que as regras lêem.
+const PRECARIO = {
+  'queimador-pai-natal': {"nome":"Queimador Pai Natal","preco":12,"opcoes":[{"id":"levar","nome":"Levar com","valores":[{"nome":"Só o queimador","suplemento":0},{"nome":"Snapbar 35 g","suplemento":3,"aroma":true},{"nome":"Wax melts 100 g","suplemento":5.4,"aroma":true}]}],"aromas":["sunday-in-cashmere","coffee-first","caramel-and-chill","meet-me-in-dubai","you-had-me-at-pumpkin","wood-you","bonjour-paris","maca-e-canela","rolo-de-canela","pinheiros-de-natal","bengala-doce","doce-tradicao","natal-silvestre","desejo-proibido","biscoitos-da-avo","bombons-de-chocolate"]},
+  'queimador-casa-do-bosque': {"nome":"Queimador Casa do Bosque","preco":17.5,"opcoes":[{"id":"levar","nome":"Levar com","valores":[{"nome":"Só o queimador","suplemento":0},{"nome":"Snapbar 35 g","suplemento":3,"aroma":true},{"nome":"Wax melts 100 g","suplemento":5.4,"aroma":true}]}],"aromas":["sunday-in-cashmere","coffee-first","caramel-and-chill","meet-me-in-dubai","you-had-me-at-pumpkin","wood-you","bonjour-paris","maca-e-canela","rolo-de-canela","pinheiros-de-natal","bengala-doce","doce-tradicao","natal-silvestre","desejo-proibido","biscoitos-da-avo","bombons-de-chocolate"]},
+  'queimador-rena': {"nome":"Queimador Rena","preco":9,"opcoes":[{"id":"levar","nome":"Levar com","valores":[{"nome":"Só o queimador","suplemento":0},{"nome":"Snapbar 35 g (Conjunto Rena)","suplemento":3,"aroma":true}]}],"aromas":["sunday-in-cashmere","coffee-first","caramel-and-chill","meet-me-in-dubai","you-had-me-at-pumpkin","wood-you","bonjour-paris","maca-e-canela","rolo-de-canela","pinheiros-de-natal","bengala-doce","doce-tradicao","natal-silvestre","desejo-proibido","biscoitos-da-avo","bombons-de-chocolate"]},
+  'snapbar': {"nome":"Snapbar","preco":4,"aromas":["sunday-in-cashmere","coffee-first","caramel-and-chill","meet-me-in-dubai","you-had-me-at-pumpkin","wood-you","bonjour-paris","maca-e-canela","rolo-de-canela","pinheiros-de-natal","bengala-doce","doce-tradicao","natal-silvestre","desejo-proibido","biscoitos-da-avo","bombons-de-chocolate"]},
+  'wax-melts': {"nome":"Wax melts","preco":6.4,"aromas":["sunday-in-cashmere","coffee-first","caramel-and-chill","meet-me-in-dubai","you-had-me-at-pumpkin","wood-you","bonjour-paris","maca-e-canela","rolo-de-canela","pinheiros-de-natal","bengala-doce","doce-tradicao","natal-silvestre","desejo-proibido","biscoitos-da-avo","bombons-de-chocolate"]},
+  'vela-coffee-first': {"nome":"Vela Coffee First","preco":13.5,"aroma":"coffee-first"},
+  'bosque-encantado': {"nome":"Peças do Bosque Encantado","preco":2,"opcoes":[{"id":"peca","nome":"Peça","valores":[{"nome":"Mini abóbora","suplemento":0},{"nome":"Esquilo","suplemento":2},{"nome":"Pinha","suplemento":2.5},{"nome":"Bolota","suplemento":2.5}]}]},
+  'kit-pinta-a-tua-abobora': {"nome":"Kit Pinta a tua Abóbora","preco":12.6,"personalizacao":{"rotulo":"As 4 cores que preferes","ajuda":"Por exemplo: rosa, creme, verde e dourado.","obrigatoria":false,"max":60}},
+  'ambientadores-de-natal': {"nome":"Ambientadores de Natal","sobConsulta":true,"precoDesde":5.5},
+  'anjinhos': {"nome":"Anjinhos com vela","preco":6.9},
+  'presepio': {"nome":"Presépio","preco":4,"opcoes":[{"id":"caixa","nome":"Embalagem","valores":[{"nome":"Sem caixa","suplemento":0},{"nome":"Caixa de acrílico","suplemento":3}]}]},
+  'carrossel': {"nome":"Carrossel de Natal","preco":12,"opcoes":[{"id":"caixa","nome":"Embalagem","valores":[{"nome":"Sem caixa","suplemento":0},{"nome":"Caixa de acrílico","suplemento":1.5}]}]},
+  'vela-arvore-de-natal': {"nome":"Vela Árvore de Natal","preco":7},
+  'casinhas-de-luz': {"nome":"Casinhas de luz","preco":4,"opcoes":[{"id":"casa","nome":"Casa","valores":[{"nome":"Casa pequena","suplemento":0},{"nome":"Casa pequena com caixa","suplemento":2.2},{"nome":"Casa grande","suplemento":2.5}]}]},
+  'vela-boneco-de-neve': {"nome":"Vela Boneco de Neve","preco":4.9,"opcoes":[{"id":"caixa","nome":"Embalagem","valores":[{"nome":"Sem caixa","suplemento":0},{"nome":"Com caixa","suplemento":0.6}]}]},
+  'vela-cervo': {"nome":"Vela Cervo","preco":3.3,"opcoes":[{"id":"caixa","nome":"Embalagem","valores":[{"nome":"Sem caixa","suplemento":0},{"nome":"Com caixa","suplemento":0.45}]}]},
+  'vela-boneco-de-gengibre': {"nome":"Vela Boneco de Gengibre","preco":3.3,"opcoes":[{"id":"caixa","nome":"Embalagem","valores":[{"nome":"Sem caixa","suplemento":0},{"nome":"Com caixa","suplemento":0.45}]}]},
+  'vela-cidade-de-natal': {"nome":"Vela Cidade de Natal","preco":8.3,"opcoes":[{"id":"caixa","nome":"Embalagem","valores":[{"nome":"Sem caixa","suplemento":0},{"nome":"Com caixa","suplemento":0.9}]}]},
+  'estrela-de-natal': {"nome":"Estrela de Natal","preco":8.3},
+  'vela-pai-natal-sentado': {"nome":"Vela Pai Natal sentado","preco":6.15},
+  'pendente-feliz-natal': {"nome":"Pendente perfumado Feliz Natal","preco":3,"personalizacao":{"rotulo":"Cor da fita","ajuda":"Por exemplo: azul, vermelha, cor de pêssego.","obrigatoria":false,"max":40}},
+  'pendente-com-asas': {"nome":"Pendente com asas","preco":2},
+  'pendente-obrigada': {"nome":"Pendente «Feliz Natal, querida…»","preco":2.5,"opcoes":[{"id":"para","nome":"Para","valores":[{"nome":"Professora","suplemento":0},{"nome":"Educadora","suplemento":0},{"nome":"Auxiliar","suplemento":0}]}]},
+};
+const AROMAS_2026 = [{"id":"sunday-in-cashmere","nome":"Sunday in Cashmere"},{"id":"coffee-first","nome":"Coffee First"},{"id":"caramel-and-chill","nome":"Caramel & Chill"},{"id":"meet-me-in-dubai","nome":"Meet Me in Dubai"},{"id":"you-had-me-at-pumpkin","nome":"You Had Me at Pumpkin"},{"id":"wood-you","nome":"Wood You?"},{"id":"bonjour-paris","nome":"Bonjour Paris"},{"id":"maca-e-canela","nome":"Maçã & Canela"},{"id":"rolo-de-canela","nome":"Rolo de Canela"},{"id":"pinheiros-de-natal","nome":"Pinheiros de Natal"},{"id":"bengala-doce","nome":"Bengala Doce"},{"id":"doce-tradicao","nome":"Doce Tradição"},{"id":"natal-silvestre","nome":"Natal Silvestre"},{"id":"desejo-proibido","nome":"Desejo Proibido"},{"id":"biscoitos-da-avo","nome":"Biscoitos da Avó"},{"id":"bombons-de-chocolate","nome":"Bombons de Chocolate"}];
+const LOJA_2026 = {"entrega":{"prazo":"até 5 dias úteis","gratisAPartirDe":null,"zonas":[{"id":"continente","nome":"Portugal continental","portes":4.9},{"id":"ilhas","nome":"Açores e Madeira","portes":7.9},{"id":"mao","nome":"Entrega em mão em Oliveira de Azeméis","portes":0}],"porConfirmar":true}};
+const preco = (slug, escolha = {}, aromas = AROMAS_2026) => R.conferirEscolha(PRECARIO[slug], escolha, aromas);
 conferir(preco('queimador-pai-natal').unitario === 1200, 'queimador 12 €');
 conferir(preco('queimador-pai-natal', { opcoes: { levar: 1 }, aroma: 'rolo-de-canela' }).unitario === 1500, 'queimador + snapbar 15 €');
 conferir(preco('queimador-pai-natal', { opcoes: { levar: 2 }, aroma: 'rolo-de-canela' }).unitario === 1740, 'queimador + wax melts 17,40 €');
@@ -33,14 +78,6 @@ conferir(preco('vela-coffee-first').unitario === 1350, 'vela 13,50 €');
 conferir(preco('bosque-encantado', { opcoes: { peca: 1 } }).unitario === 400, 'esquilo 4 €');
 conferir(preco('bosque-encantado', { opcoes: { peca: 2 } }).unitario === 450, 'pinha 4,50 €');
 conferir(preco('kit-pinta-a-tua-abobora').unitario === 1260, 'kit abóbora 12,60 €');
-
-// 3. As regras recusam o que a página não deixa fazer
-conferir(!preco('queimador-pai-natal', { opcoes: { levar: 1 } }).ok, 'snapbar sem aroma é recusado');
-conferir(!preco('queimador-pai-natal', { opcoes: { levar: 9 } }).ok, 'opção que não existe é recusada');
-conferir(!preco('snapbar', { aroma: 'nao-existe' }).ok, 'aroma que não existe é recusado');
-conferir(!preco('ambientadores-de-natal').ok, 'peça sob consulta não se compra');
-
-// 2b. Os preços do Word da Cristiana (2 dez 2026)
 conferir(preco('anjinhos').unitario === 690, 'anjinhos com vela 6,90 €');
 conferir(preco('presepio').unitario === 400 && preco('presepio', { opcoes: { caixa: 1 } }).unitario === 700, 'presépio 4,00 / acrílico 7,00 €');
 conferir(preco('carrossel').unitario === 1200 && preco('carrossel', { opcoes: { caixa: 1 } }).unitario === 1350, 'carrossel 12,00 / acrílico 13,50 €');
@@ -52,22 +89,110 @@ conferir(preco('vela-cidade-de-natal').unitario === 830 && preco('vela-cidade-de
 conferir(preco('estrela-de-natal').unitario === 830, 'estrela 8,30 €');
 conferir(preco('vela-pai-natal-sentado').unitario === 615, 'Pai Natal sentado 6,15 €');
 conferir(preco('pendente-feliz-natal').unitario === 300 && preco('pendente-com-asas').unitario === 200 && preco('pendente-obrigada', { opcoes: { para: 2 } }).unitario === 250, 'pendentes 3,00 / 2,00 / 2,50 €');
-for (const a of catalogo.aromas.filter((x) => x.colecao === 'natal-2026' && x.id !== 'bombons-de-chocolate')) conferir(Boolean(a.foto && fotos[a.foto]), `o aroma ${a.id} tem a fotografia da snapbar`);
-for (const [slug, p] of Object.entries(produtos)) for (const o of p.opcoes || []) for (const v of o.valores) if (v.foto) conferir(p.fotos.includes(v.foto), `${slug}: a escolha «${v.nome}» aponta para uma fotografia da galeria`);
-conferir(R.linhaDoCarrinho(produtos['vela-coffee-first'], { qtd: 0 }, catalogo.aromas).ok === false, 'quantidade 0 recusada');
-conferir(R.linhaDoCarrinho(produtos['vela-coffee-first'], { qtd: 51 }, catalogo.aromas).ok === false, 'quantidade 51 recusada');
-conferir(R.portesDe(loja, 'mao', 5000) === 0, 'entrega em mão sem portes');
-conferir(R.portesDe(loja, 'continente', 1000) === 490, 'portes do continente 4,90 €');
+conferir(R.precoBase(PRECARIO['queimador-pai-natal']).base === 1200 && R.precoBase(PRECARIO['queimador-pai-natal']).desde, 'queimador «desde 12 €»');
 
-// 4. Cada aroma tem notas e cor; as velas apontam para aromas que existem
-for (const a of catalogo.aromas) conferir(/^#[0-9A-F]{6}$/i.test(a.cor) && (a.piramide || a.notas?.length), `aroma ${a.id} com cor e notas`);
-for (const [slug, p] of Object.entries(produtos)) for (const f of p.fotos) conferir(Boolean(fotos[f]?.alt), `${slug}: a fotografia ${f} tem descrição`);
+// 3. As regras recusam o que a página não deixa fazer
+conferir(!preco('queimador-pai-natal', { opcoes: { levar: 1 } }).ok, 'snapbar sem aroma é recusado');
+conferir(!preco('queimador-pai-natal', { opcoes: { levar: 9 } }).ok, 'opção que não existe é recusada');
+conferir(!preco('snapbar', { aroma: 'nao-existe' }).ok, 'aroma que não existe é recusado');
+conferir(!preco('ambientadores-de-natal').ok, 'peça sob consulta não se compra');
+conferir(R.linhaDoCarrinho(PRECARIO['vela-coffee-first'], { qtd: 0 }, AROMAS_2026).ok === false, 'quantidade 0 recusada');
+conferir(R.linhaDoCarrinho(PRECARIO['vela-coffee-first'], { qtd: 51 }, AROMAS_2026).ok === false, 'quantidade 51 recusada');
+conferir(R.linhaDoCarrinho(PRECARIO['vela-coffee-first'], { qtd: 2 }, AROMAS_2026).total === 2700, 'duas velas 27 €');
 
-// 5. Nada de frases proibidas pelo Renato nos textos do conteúdo
+// 4. Os portes: 4,90 € no continente, 7,90 € nas ilhas, sem portes em mão
+conferir(R.portesDe(LOJA_2026, 'mao', 5000) === 0, 'entrega em mão sem portes');
+conferir(R.portesDe(LOJA_2026, 'continente', 1000) === 490, 'portes do continente 4,90 €');
+conferir(R.portesDe(LOJA_2026, 'ilhas', 1000) === 790, 'portes das ilhas 7,90 €');
+const comGratis = { entrega: { ...LOJA_2026.entrega, gratisAPartirDe: 40 } };
+conferir(R.portesDe(comGratis, 'continente', 4000) === 0 && R.portesDe(comGratis, 'continente', 3999) === 490, 'portes grátis a partir de 40 €');
+
+// 5. Um aroma esgotado («disponivel: false») sai das escolhas sem se apagar
+const esgotado = AROMAS_2026.map((a) => (a.id === 'coffee-first' ? { ...a, disponivel: false } : a));
+conferir(!preco('snapbar', { aroma: 'coffee-first' }, esgotado).ok, 'aroma esgotado é recusado');
+conferir(preco('snapbar', { aroma: 'sunday-in-cashmere' }, esgotado).ok, 'os outros aromas continuam');
+conferir(preco('vela-coffee-first', {}, esgotado).unitario === 1350, 'a vela de aroma fixo continua à venda');
+conferir(R.disponivel({ id: 'x' }) && !R.disponivel({ id: 'x', disponivel: false }) && !R.disponivel(null), 'disponível');
+
+// 6. O que o painel pode estragar: o gerador pára (bloqueia), esconde o produto (neutraliza) ou só avisa (os problemas
+//    que o conteúdo de hoje já tem não contam)
+const com = (mudar, comFicheiros = false) => { const c = structuredClone(conteudo); mudar(c); return R.problemas(comFicheiros ? { ...c, ficheiros } : c); };
+const tem = (lista, classe, chave) => lista.some((p) => p.classe === classe && p.chave === chave);
+const A0 = catalogo.aromas[0].id;
+const C0 = catalogo.categorias[0].id;
+const COL0 = catalogo.colecoes[0].id;
+const O0 = catalogo.ocasioes[0].id;
+const comOpcoes = Object.values(produtos).find((p) => R.noSite(p) && p.opcoes?.length).slug;
+const comAromas = Object.values(produtos).find((p) => R.noSite(p) && R.modoDoAroma(p) === 'sempre').slug;
+const seWax = Object.values(produtos).find((p) => R.noSite(p) && R.modoDoAroma(p) === 'se-wax').slug;
+const umaFoto = produtos[comOpcoes].fotos[0];
+conferir(tem(com((c) => { c.loja.whatsapp = '+351 912'; }), 'bloqueia', 'loja:whatsapp'), 'WhatsApp que não é número: bloqueia');
+conferir(tem(com((c) => { c.loja.instagram = 'c candles'; }), 'bloqueia', 'loja:instagram'), 'Instagram com espaços: bloqueia');
+conferir(tem(com((c) => { c.loja.entrega.prazo = ' '; }), 'bloqueia', 'loja:entrega:prazo'), 'sem prazo: bloqueia');
+conferir(tem(com((c) => { c.loja.entrega.zonas[0].portes = null; }), 'bloqueia', `loja:entrega:${loja.entrega.zonas[0].id}`), 'sem os portes do continente: bloqueia');
+conferir(tem(com((c) => { c.loja.entrega.gratisAPartirDe = 0; }), 'bloqueia', 'loja:entrega:gratis'), 'portes grátis a partir de 0: bloqueia');
+conferir(tem(com((c) => { c.loja.pagamentos.meios = []; }), 'bloqueia', 'loja:pagamentos'), 'sem meios de pagamento: bloqueia');
+conferir(tem(com((c) => { c.loja.empresa = { ...c.loja.empresa, email: 'nao é email' }; }), 'bloqueia', 'loja:empresa:email'), 'email que não é email: bloqueia');
+conferir(tem(com((c) => { c.catalogo.categorias[0].foto = 'nao-existe'; }), 'bloqueia', `categoria:${C0}:foto`), 'categoria sem fotografia: bloqueia');
+conferir(tem(com((c) => { c.catalogo.categorias[0].nome = ''; }), 'bloqueia', `categoria:${C0}:nome`), 'categoria sem nome: bloqueia');
+conferir(tem(com((c) => { c.catalogo.colecoes[0].fotos = []; }), 'bloqueia', `colecao:${COL0}:fotos`), 'coleção sem fotografias: bloqueia');
+conferir(tem(com((c) => { c.catalogo.colecoes[0].etiqueta = ''; }), 'bloqueia', `colecao:${COL0}:etiqueta`), 'coleção sem etiqueta: bloqueia');
+conferir(tem(com((c) => { c.catalogo.ocasioes[0].fotos = ['nao-existe']; }), 'bloqueia', `ocasiao:${O0}:fotos`), 'ocasião com fotografia que não existe: bloqueia');
+conferir(tem(com((c) => { c.catalogo.aromas[0].cor = 'red;background:url(x)'; }), 'bloqueia', `aroma:${A0}:cor`), 'cor de aroma que não é #RRGGBB: bloqueia');
+conferir(tem(com((c) => { c.catalogo.aromas[0].colecao = 'primavera'; }), 'bloqueia', `aroma:${A0}:colecao`), 'aroma fora das coleções: bloqueia');
+conferir(tem(com((c) => { delete c.catalogo.aromas[0].piramide; c.catalogo.aromas[0].notas = []; }), 'bloqueia', `aroma:${A0}:notas`), 'aroma sem notas: bloqueia');
+conferir(tem(com((c) => { c.catalogo.aromas[0].piramide = { saida: ['a'], coracao: [], fundo: ['c'] }; }), 'bloqueia', `aroma:${A0}:notas`), 'pirâmide sem coração: bloqueia');
+conferir(tem(com((c) => { c.catalogo.aromas[0].foto = 'nao-existe'; }), 'bloqueia', `aroma:${A0}:foto`), 'aroma com fotografia que não existe: bloqueia');
+conferir(tem(com((c) => { c.catalogo.aromas.push({ ...c.catalogo.aromas[0] }); }), 'bloqueia', `aroma:${A0}:repetido`), 'aroma repetido: bloqueia');
+conferir(tem(com((c) => { c.catalogo.aromas.push({ id: 'Novo Aroma', nome: 'x' }); }), 'bloqueia', 'aroma:id'), 'aroma sem identificador: bloqueia');
+conferir(tem(com((c) => { c.produtos[comOpcoes].opcoes[0].id = 'x" onmouseover="y'; }), 'bloqueia', `produto:${comOpcoes}:opcao`), 'opção com identificador estranho: bloqueia');
+conferir(tem(com((c) => { c.produtos[comOpcoes].opcoes.push({ ...c.produtos[comOpcoes].opcoes[0] }); }), 'bloqueia', `produto:${comOpcoes}:opcao`), 'opção repetida: bloqueia');
+conferir(tem(com((c) => { c.produtos[comOpcoes].opcoes[0].valores[0].foto = 'nao-esta-na-galeria'; }), 'avisa', `produto:${comOpcoes}:opcao-foto`), 'escolha com fotografia fora da galeria: avisa');
+conferir(tem(com((c) => { c.produtos[comOpcoes].preco = 0; }), 'neutraliza', `produto:${comOpcoes}:preco`), 'preço 0: esconde o produto');
+conferir(tem(com((c) => { Object.assign(c.produtos[comOpcoes], { sobConsulta: true, precoDesde: 'muito' }); }), 'neutraliza', `produto:${comOpcoes}:precoDesde`), '«desde» que não é preço: esconde o produto');
+conferir(!com((c) => { Object.assign(c.produtos[comOpcoes], { sobConsulta: true, precoDesde: 12.5 }); }).some((p) => p.chave.startsWith(`produto:${comOpcoes}:`)), 'sob consulta, desde 12,50 €: aceite');
+conferir(tem(com((c) => { c.produtos[comOpcoes].detalhes = 'texto solto'; }), 'neutraliza', `produto:${comOpcoes}:detalhes`), 'detalhes que não são lista: esconde o produto');
+conferir(tem(com((c) => { c.produtos[comOpcoes].fotos = []; }), 'neutraliza', `produto:${comOpcoes}:fotos`), 'produto sem fotografias: escondido');
+conferir(tem(com((c) => { c.produtos[comAromas].aromas = ['nao-existe']; }), 'neutraliza', `produto:${comAromas}:aroma`), 'aroma que não existe: esconde o produto');
+const semAromas = (c, slug) => { for (const a of c.catalogo.aromas) if (c.produtos[slug].aromas.includes(a.id)) a.disponivel = false; };
+conferir(tem(com((c) => semAromas(c, comAromas)), 'neutraliza', `produto:${comAromas}:aromas`), 'sem nenhum aroma disponível: esconde o produto');
+conferir(tem(com((c) => semAromas(c, seWax)), 'avisa', `produto:${seWax}:aromas`), 'queimador sem aromas disponíveis: só avisa');
+conferir(!com((c) => { c.catalogo.aromas[0].disponivel = false; }).some((p) => p.classe !== 'avisa'), 'um aroma esgotado não pára nada');
+conferir(com((c) => { c.produtos[comOpcoes].publicado = false; }).every((p) => !p.chave.startsWith(`produto:${comOpcoes}:`)), 'um produto fora do site não é problema');
+
+// 7. Os ficheiros (o que há em media/fotos/): uma fotografia sem ficheiro esconde o produto; uma sem descrição bloqueia
+const semFicheiro = R.problemas({ ...conteudo, ficheiros: { fotos: ficheiros.fotos.filter((f) => f !== umaFoto) } });
+conferir(semFicheiro.some((p) => p.classe === 'neutraliza' && p.chave === `produto:${comOpcoes}:foto`), 'uma fotografia sem ficheiro esconde o produto');
+conferir(R.problemas({ ...conteudo, ficheiros: { fotos: [...ficheiros.fotos, 'sem-descricao'] } }).some((p) => p.chave === 'foto:sem-descricao:alt' && p.classe === 'bloqueia'), 'uma fotografia sem descrição bloqueia (como o imagens.py)');
+for (const p of Object.values(produtos).filter(R.noSite)) for (const f of p.fotos || []) conferir(Boolean(fotos[f]?.alt), `${p.slug}: a fotografia ${f} tem descrição`);
+
+// 8. O ecrã do painel de cada problema, e o que a lei pede em produção
+conferir(Object.values(R.ECRAS).every(Boolean) && R.ecraDe('produto:x:preco') === 'Produtos' && R.ecraDe('aroma:x:cor') === 'Aromas'
+  && R.ecraDe('colecao:x:fotos') === 'Categorias e coleções' && R.ecraDe('loja:whatsapp') === 'Dados da loja' && R.ecraDe('nada') === '', 'o ecrã de cada problema');
+conferir(R.problemas({ ...conteudo, ficheiros }).every((p) => p.ecra), 'cada problema diz o ecrã');
+{
+  const hoje = R.problemasDeProducao(loja).map((p) => p.chave).sort().join();
+  const pronta = { ...loja, entrega: { ...loja.entrega, porConfirmar: false }, empresa: { nome: 'A', nif: '1', morada: 'M', email: 'e@x.pt' } };
+  conferir(hoje === 'loja:entrega:porConfirmar,loja:legal' && R.problemasDeProducao(pronta).length === 0 && R.problemasDeProducao(loja).every((p) => p.classe === 'bloqueia' && p.ecra === 'Dados da loja'),
+    'em produção: os dados legais e os portes confirmados param a publicação');
+}
+
+// 9. Nada de frases proibidas pelo Renato nos textos do conteúdo
 const tudo = JSON.stringify({ loja, catalogo, produtos });
 conferir(!/obrigação de pagar/i.test(tudo), 'sem «obrigação de pagar»');
 conferir(!R.problemas.toString().includes('eco-friendly'), 'sem alegações ecológicas nas regras');
 conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'sem alegações ecológicas no conteúdo');
 
 console.log(`${ok} testes certos${falhas.length ? `, ${falhas.length} falhas:\n - ` + falhas.join('\n - ') : ''}`);
+// As anotações (no GitHub Actions): os problemas do conteúdo com a frase das regras (o ecrã antes de «: »), como as do
+// gerador; o resto, com «(Só o Renato pode corrigir.)».
+if (falhas.length && process.env.GITHUB_ACTIONS === 'true') {
+  const dados = (t) => String(t).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  const propriedade = (t) => dados(t).replace(/:/g, '%3A').replace(/,/g, '%2C');
+  const anotar = (t) => { const m = /^([^:]{3,80}?): (.+)$/s.exec(String(t)); console.log(m ? `::error title=${propriedade(m[1])}::${dados(m[2])}` : `::error::${dados(t)}`); };
+  const doConteudoSo = [...new Map(doConteudo.map((p) => [p.chave, p])).values()];
+  for (const p of doConteudoSo.slice(0, 10)) anotar(p.mensagem);
+  const outras = falhas.filter((f) => !/^problemas (no conteúdo|com os ficheiros): /.test(f));
+  for (const f of outras.slice(0, Math.max(0, 10 - doConteudoSo.length))) anotar(`${f} (Só o Renato pode corrigir.)`);
+}
 process.exit(falhas.length ? 1 : 0);
