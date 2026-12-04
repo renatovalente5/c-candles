@@ -2,7 +2,7 @@
 // Regras do Renato que aqui moram: categorias com a fotografia em destaque e o nome por baixo; sem secção de
 // passos nem frase de fecho na página inicial; o cartão não compra (leva à ficha); separadores que são
 // páginas não voltam ao topo; as garantias uma vez só, no fim da página inicial; nada de informação repetida.
-import { url, esc, euro, foto, fotoJpg, fotoMedia, fotoPequena, icone, logoSimbolo, whatsapp, FOTOS } from './util.mjs';
+import { url, esc, euro, foto, fotoJpg, fotoMedia, fotoPequena, icone, logoSimbolo, whatsapp, enumerar, maiuscula, FOTOS } from './util.mjs';
 import { opcoesDe, modoDoAroma, compravel, centimos } from './lib/regras.mjs';
 import { TITULO_INICIO, DESTINOS, CATEGORIAS as SEO_CAT, COLECOES as SEO_COL, ldLoja, ldSite, ldMigalhas, ldProduto, descricaoDoProduto, resumir } from './seo.mjs';
 
@@ -128,7 +128,7 @@ export function inicio(d) {
 <section class="seccao seccao--ultima"><div class="contentor"><ul class="garantias">
   <li><span class="garantias__icone">${icone('mao', 'icone icone--p')}</span><div><strong>Feito à mão</strong>Em Oliveira de Azeméis, peça a peça.</div></li>
   <li><span class="garantias__icone">${icone('carrinha', 'icone icone--p')}</span><div><strong>Envio para todo o país</strong>Em até ${esc(loja.entrega.prazo.replace('até ', ''))}.</div></li>
-  <li><span class="garantias__icone">${icone('cadeado', 'icone icone--p')}</span><div><strong>Pagamento seguro</strong>MB WAY, Multibanco ou cartão.</div></li>
+  <li><span class="garantias__icone">${icone('whatsapp', 'icone icone--p')}</span><div><strong>Encomenda pelo WhatsApp</strong>Pagas só depois de confirmada.</div></li>
   <li><span class="garantias__icone">${icone('local', 'icone icone--p')}</span><div><strong>Entrega em mão</strong>Em Oliveira de Azeméis, sem portes.</div></li>
 </ul></div></section>`;
   return {
@@ -399,13 +399,15 @@ export function carrinho(d) {
   <aside class="carrinho__resumo" data-resumo hidden>
     <dl class="contas"><div><dt>Subtotal</dt><dd data-subtotal></dd></div><div class="contas__nota"><dt>Portes</dt><dd>desde ${euro(Math.min(...d.loja.entrega.zonas.filter((z) => z.portes > 0).map((z) => z.portes)))} · entrega em mão sem portes</dd></div></dl>
     <a class="botao botao--largo" href="${url('/finalizar/')}">Finalizar compra ${seta()}</a>
-    <p class="carrinho__seguro">${icone('cadeado', 'icone icone--p')} MB WAY, Multibanco ou cartão</p>
+    <p class="carrinho__seguro">${icone('whatsapp', 'icone icone--p')} A encomenda segue pelo WhatsApp</p>
   </aside>
 </section>
 <template data-vazio><div class="vazio"><p class="vazio__texto">O carrinho está vazio.</p><div class="categorias categorias--pequenas">${d.catalogo.categorias.map((c) => `<a class="categoria" href="${url(`/loja/${c.id}/`)}"><div class="categoria__foto">${foto(c.foto, { sizes: '(max-width:900px) 46vw, 200px' })}</div><h3>${esc(c.nome)}</h3></a>`).join('')}</div></div></template>`;
   return { caminho: '/carrinho/', titulo: 'Carrinho', descricao: 'O teu carrinho na C’Candles.', corpo, indexar: false };
 }
 
+// A encomenda segue pelo WhatsApp da loja, já escrita (o site.js monta a mensagem e o endereço do botão);
+// a loja responde com o resumo, e a encomenda fica feita quando o cliente o confirma (legal-comum, canal 'whatsapp').
 export function finalizar(d) {
   const { loja } = d;
   const zonas = loja.entrega.zonas;
@@ -413,10 +415,8 @@ export function finalizar(d) {
 <section class="contentor finalizar" data-finalizar>
   <form class="finalizar__form" data-form-finalizar novalidate>
     <h1>Finalizar compra</h1>
-    <p class="aviso-previa">${icone('olho', 'icone icone--p')} <span><strong>Pré-visualização.</strong> Podes experimentar tudo: no fim não se cobra nada. Os portes são um exemplo até a loja os confirmar.</span></p>
     <fieldset class="bloco"><legend><span>1</span> Contacto</legend>
-      <div class="campo"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="next" required aria-describedby="email-ajuda"><p class="campo__ajuda" id="email-ajuda">Para a confirmação e o recibo.</p><p class="campo__erro" hidden></p></div>
-      <div class="campo"><label for="tel">Telemóvel</label><div class="campo__prefixo"><span>+351</span><input id="tel" name="tel" type="tel" autocomplete="tel-national" inputmode="tel" enterkeyhint="next" required aria-describedby="tel-ajuda"></div><p class="campo__ajuda" id="tel-ajuda">Para o MB WAY e para a transportadora.</p><p class="campo__erro" hidden></p></div>
+      <div class="campo"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="next" required aria-describedby="email-ajuda"><p class="campo__ajuda" id="email-ajuda">Para a confirmação da encomenda.</p><p class="campo__erro" hidden></p></div>
     </fieldset>
     <fieldset class="bloco"><legend><span>2</span> Entrega</legend>
       <div class="opcoes opcoes--lista" data-zonas>${zonas.map((z, i) => `<label class="opcao"><input type="radio" name="zona" value="${z.id}"${i === 0 ? ' checked' : ''}><span class="opcao__nome">${esc(z.nome)}<small>${z.id === 'mao' ? 'Combinamos o dia por mensagem' : `Em ${esc(loja.entrega.prazo)}`}</small></span><span class="opcao__preco">${z.portes ? euro(z.portes) : 'Grátis'}</span></label>`).join('')}</div>
@@ -431,15 +431,12 @@ export function finalizar(d) {
       <div class="campo"><label for="notas">Notas <span class="campo__opcional">(opcional)</span></label><textarea id="notas" name="notas" rows="2" maxlength="400" placeholder="É para oferta? Precisas para uma data?"></textarea></div>
     </fieldset>
     <fieldset class="bloco"><legend><span>3</span> Pagamento</legend>
-      <div class="opcoes opcoes--lista opcoes--pagamento" data-pagamentos>
-        <label class="opcao"><input type="radio" name="pagamento" value="mbway" checked><span class="opcao__nome">MB WAY<small>Recebes um pedido na app MB WAY para aceitar.</small></span><span class="selo-pagamento selo-pagamento--mbway" aria-hidden="true">MB WAY</span></label>
-        <label class="opcao"><input type="radio" name="pagamento" value="cartao"><span class="opcao__nome">Cartão, Apple Pay ou Google Pay<small>Na página segura da Stripe.</small></span><span class="selo-pagamento" aria-hidden="true">${icone('cartao', 'icone icone--p')}</span></label>
-        <label class="opcao"><input type="radio" name="pagamento" value="multibanco"><span class="opcao__nome">Multibanco<small>A referência aparece no fim e segue por email.</small></span><span class="selo-pagamento selo-pagamento--mb" aria-hidden="true">MB</span></label>
-      </div>
+      <div class="opcoes opcoes--lista" data-pagamentos>${loja.pagamentos.meios.map((m, i) => `<label class="opcao"><input type="radio" name="pagamento" value="${esc(maiuscula(m))}"${i === 0 ? ' checked' : ''}><span class="opcao__nome">${esc(maiuscula(m))}</span></label>`).join('')}</div>
+      <p class="campo__ajuda">Pagas só depois de confirmarmos a encomenda.</p>
     </fieldset>
     <div class="finalizar__pagar">
-      <button class="botao botao--largo botao--grande" type="submit" data-pagar>Pagar <span data-total-final></span></button>
-      <p class="finalizar__letra">Ao pagar aceitas os <a href="${url('/termos/')}">termos e condições</a>. Tens 14 dias para desistir da compra, exceto nas peças personalizadas (<a href="${url('/envios-e-devolucoes/')}">envios e devoluções</a>).</p>
+      <a class="botao botao--largo botao--grande" href="${whatsapp(loja.whatsapp)}" target="_blank" rel="noopener" data-enviar>${icone('whatsapp', 'icone icone--p')}<span>Enviar pelo WhatsApp <span data-total-final></span></span></a>
+      <p class="finalizar__letra">Abre o WhatsApp com a encomenda já escrita: é só enviar. Ao encomendar aceitas os <a href="${url('/termos/')}">termos e condições</a>. Tens 14 dias para desistir da compra, exceto nas peças personalizadas (<a href="${url('/envios-e-devolucoes/')}">envios e devoluções</a>).</p>
     </div>
   </form>
   <aside class="finalizar__resumo" data-resumo-finalizar>
@@ -448,27 +445,22 @@ export function finalizar(d) {
     <dl class="contas"><div><dt>Subtotal</dt><dd data-subtotal></dd></div><div><dt>Portes</dt><dd data-portes></dd></div><div class="contas__total"><dt>Total <small>com IVA</small></dt><dd data-total-resumo></dd></div></dl>
   </aside>
 </section>
-<dialog class="janela" data-janela-previa aria-labelledby="previa-titulo"><div class="janela__caixa">
-  <h2 id="previa-titulo">Está tudo certo</h2>
-  <p data-previa-texto></p>
-  <p class="janela__nota">Esta é a pré-visualização da loja: quando a C'Candles ligar os pagamentos, este botão leva ao pagamento a sério e a encomenda chega por email.</p>
-  <div class="janela__botoes"><a class="botao" href="${url('/obrigado/')}" data-ver-confirmacao>Ver a confirmação de exemplo</a><button class="botao botao--claro" type="button" data-fechar-janela>Voltar</button></div>
-</div></dialog>
 <template data-vazio-finalizar><div class="vazio"><p class="vazio__texto">O carrinho está vazio.</p><a class="botao" href="${url('/loja/')}">Ir à loja ${seta()}</a></div></template>`;
   return { caminho: '/finalizar/', titulo: 'Finalizar compra', descricao: 'Finalizar a compra na C’Candles.', corpo, indexar: false, simples: true, classe: 'pagina-finalizar' };
 }
 
+// Depois do «Enviar pelo WhatsApp»: o carrinho fica vazio e a mensagem pode abrir-se outra vez (site.js).
 export function obrigado(d) {
   const corpo = `
 <section class="contentor obrigado" data-obrigado>
-  <div class="obrigado__selo">${icone('certo')}</div>
-  <p class="etiqueta">Encomenda de exemplo</p>
+  <div class="obrigado__selo">${icone('whatsapp')}</div>
   <h1>Obrigada<span data-nome-obrigado></span>!</h1>
-  <p class="obrigado__frase">Na loja a sério, aqui aparece o número da encomenda, o que vem a seguir e, no Multibanco, a entidade e a referência para pagar. Recebes também tudo por email.</p>
+  <p class="obrigado__frase">A tua encomenda segue pelo WhatsApp. Respondemos lá com o total e a forma de pagar.</p>
+  <p class="obrigado__frase" data-reabrir hidden>O WhatsApp não abriu? <a href="${whatsapp(d.loja.whatsapp)}" target="_blank" rel="noopener" data-abrir-whatsapp>Abrir outra vez</a>.</p>
   <div class="obrigado__resumo" data-resumo-obrigado hidden></div>
-  <div class="botoes"><a class="botao" href="${url('/')}">Voltar ao início</a><a class="botao botao--claro" href="${url('/carrinho/')}">Ver o carrinho</a></div>
+  <div class="botoes"><a class="botao" href="${url('/')}">Voltar ao início</a></div>
 </section>`;
-  return { caminho: '/obrigado/', titulo: 'Obrigada', descricao: 'Encomenda feita na C’Candles.', corpo, indexar: false };
+  return { caminho: '/obrigado/', titulo: 'Obrigada', descricao: 'Encomenda enviada à C’Candles pelo WhatsApp.', corpo, indexar: false };
 }
 
 // ═════════════════════════════ SOBRE E AJUDA ═════════════════════════════
@@ -506,8 +498,8 @@ export function ajuda(d) {
     ['Quanto tempo dura o cheirinho?', 'Depende do tamanho da divisão e da quantidade de cera. Usa um ou dois quadradinhos (ou uma figurinha) de cada vez e repete a queima até o aroma acabar; quando acabar, troca a cera.'],
     ['Os queimadores levam vela?', 'Usam uma vela de réchaud (vela de chá) por baixo, que não vem incluída, a não ser que o diga a ficha.'],
     ['Posso escolher a cor e o aroma das peças?', 'Nas peças por encomenda (como as abóboras, os ambientadores e as lembranças), sim: diz-nos o que preferes por WhatsApp e combinamos.'],
-    ['Quanto custam os portes?', `${loja.entrega.zonas.map((z) => `${z.nome}: ${z.portes ? euro(z.portes) : 'grátis'}`).join('; ')}. Os portes aparecem antes de pagares.`],
-    ['Como posso pagar?', 'MB WAY, Multibanco, cartão, Apple Pay ou Google Pay, no fim da compra.'],
+    ['Quanto custam os portes?', `${loja.entrega.zonas.map((z) => `${z.nome}: ${z.portes ? euro(z.portes) : 'grátis'}`).join('; ')}. Os portes aparecem no resumo, antes de enviares a encomenda.`],
+    ['Como posso pagar?', `${esc(maiuscula(enumerar(loja.pagamentos.meios)))}, depois de confirmarmos a encomenda pelo WhatsApp.`],
     ['Fazem lembranças para batizados e casamentos?', `Sim, é uma das coisas que mais fazemos. Vê as <a href="${url('/lembrancas/')}">lembranças</a> e pede o orçamento com a data e a quantidade.`],
   ];
   const corpo = `

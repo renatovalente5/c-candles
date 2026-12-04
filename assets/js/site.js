@@ -1,5 +1,5 @@
 // C'CANDLES — o que mexe no browser: o carrinho (gaveta e página), a ficha (escolhas, aroma, preço ao vivo,
-// galeria, barra de compra), o finalizar (validação, portes, total), as lembranças (mensagem de WhatsApp),
+// galeria, barra de compra), o finalizar (validação, portes, total, a encomenda pelo WhatsApp), as lembranças (mensagem de WhatsApp),
 // o menu do telemóvel, os separadores que não voltam ao topo e as entradas ao descer.
 // O preço nunca vem da página: refaz-se com as regras (./regras.mjs, cópia de src/lib/regras.mjs).
 import { conferirEscolha, linhaDoCarrinho, portesDe, centimos, opcoesDe, modoDoAroma, compravel, LIMITES } from './regras.mjs';
@@ -353,34 +353,67 @@ async function ligarFicha(form) {
   }
 }
 
-// ── Finalizar ──
+// ── Finalizar: a encomenda segue pelo WhatsApp da loja, já escrita ──
+// O botão é uma ligação a sério (wa.me, separador novo): no telemóvel abre a app do WhatsApp, coisa que um
+// window.open depois de uma espera nem sempre consegue. O endereço acompanha o formulário a cada mudança, e o
+// toque só segue quando o formulário está certo.
 const fin = $('[data-finalizar]');
 const formFin = $('[data-form-finalizar]');
+let pedidoFin = null; // { calc, cat }: as linhas válidas e o catálogo que o resumo mostra
+const zonaFin = () => formFin.querySelector('input[name="zona"]:checked')?.value || 'continente';
+function contasFin() {
+  const { calc, cat } = pedidoFin;
+  const sub = calc.reduce((s, c) => s + c.r.total, 0);
+  const portes = portesDe({ entrega: cat.entrega }, zonaFin(), sub);
+  return { sub, portes, total: sub + (portes || 0) };
+}
+// O texto segue o TEXTO_ENCOMENDA_WHATSAPP da legal-comum: os artigos, os portes, o total com IVA e os dados de entrega
+function mensagemFin() {
+  const { calc, cat } = pedidoFin;
+  const { portes, total } = contasFin();
+  const d = Object.fromEntries(new FormData(formFin));
+  const limpo = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const zona = cat.entrega.zonas.find((z) => z.id === zonaFin());
+  const morada = zonaFin() === 'mao' ? '' : [d.morada, d.andar, [d.cp, d.localidade].map(limpo).filter(Boolean).join(' ')].map(limpo).filter(Boolean).join(', ');
+  return [
+    'Olá! Quero fazer esta encomenda:',
+    'Artigos:',
+    ...calc.map((c) => `- ${c.linha.qtd} × ${c.p.nome}${c.r.resumo.length ? ` (${c.r.resumo.join(' · ')})` : ''} — ${euro(c.r.unitario)} cada — ${euro(c.r.total)}`),
+    `Portes: ${portes === null ? 'a confirmar' : portes ? euro(portes) : 'grátis'}${zona ? ` (${zona.nome})` : ''}`,
+    `Total com IVA: ${euro(total)}`,
+    `Nome: ${limpo(d.nome)}`,
+    morada && `Entrega: ${morada}`,
+    `Email: ${limpo(d.email)}`,
+    d.nif && `NIF: ${String(d.nif).replace(/\D/g, '')}`,
+    `Pagamento: ${limpo(d.pagamento)}`,
+    limpo(d.notas) && `Notas: ${limpo(d.notas)}`,
+  ].filter(Boolean).join('\n');
+}
+const botaoEnviar = formFin && $('[data-enviar]', formFin);
+function atualizarEnvio() {
+  if (pedidoFin && botaoEnviar) botaoEnviar.href = `https://wa.me/${pedidoFin.cat.whatsapp}?text=${encodeURIComponent(mensagemFin())}`;
+}
 async function desenharFinalizar() {
   if (!fin) return;
   let calc;
   try { calc = await linhasCalculadas(); } catch { return; }
   const validas = calc.filter((c) => c.r.ok);
-  if (!validas.length) { fin.innerHTML = $('template[data-vazio-finalizar]').innerHTML; return; }
-  const cat = await catalogo();
+  if (!validas.length) { pedidoFin = null; fin.innerHTML = $('template[data-vazio-finalizar]').innerHTML; return; }
+  pedidoFin = { calc: validas, cat: await catalogo() };
   $('[data-linhas-resumo]', fin).innerHTML = calc.map((c, i) => linhaHtml(c, i, { editar: false })).join('');
-  const sub = validas.reduce((s, c) => s + c.r.total, 0);
-  const zona = formFin.querySelector('input[name="zona"]:checked')?.value || 'continente';
-  const portes = portesDe({ entrega: cat.entrega }, zona, sub);
+  const { sub, portes, total } = contasFin();
   $('[data-subtotal]', fin).textContent = euro(sub);
   $('[data-portes]', fin).textContent = portes === null ? 'a confirmar' : portes === 0 ? 'Grátis' : euro(portes);
-  const total = sub + (portes || 0);
   $('[data-total-resumo]', fin).textContent = euro(total);
   $('[data-total-final]', fin).textContent = euro(total);
-  fin.dataset.total = String(total);
+  atualizarEnvio();
 }
 if (formFin) {
   const morada = $('[data-morada]', formFin);
   const cp = $('#cp', formFin);
-  const tel = $('#tel', formFin);
   const nif = $('#nif', formFin);
   const mostrarMorada = () => {
-    const mao = formFin.querySelector('input[name="zona"]:checked')?.value === 'mao';
+    const mao = zonaFin() === 'mao';
     morada.hidden = mao;
     for (const i of $$('input[required]', morada)) i.disabled = mao;
   };
@@ -391,7 +424,6 @@ if (formFin) {
     cp.value = d.length > 4 ? `${d.slice(0, 4)}-${d.slice(4)}` : d;
     if (d.length === 7) validar(cp);
   });
-  tel.addEventListener('input', () => { const d = tel.value.replace(/\D/g, ''); if (d.length === 9) validar(tel); });
   const nifValido = (v) => {
     if (!/^\d{9}$/.test(v)) return false;
     const s = [...v.slice(0, 8)].reduce((a, c, i) => a + Number(c) * (9 - i), 0);
@@ -400,7 +432,6 @@ if (formFin) {
   };
   const REGRAS = {
     email: (v) => (!v ? 'Escreve o teu email.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Este email não parece certo. Ex.: nome@gmail.com'),
-    tel: (v) => { const d = v.replace(/\D/g, '').replace(/^351/, ''); return !d ? 'Escreve o teu telemóvel.' : /^9[1236]\d{7}$/.test(d) ? '' : 'O telemóvel tem 9 algarismos e começa por 9.'; },
     nome: (v) => (v.trim().length >= 2 ? '' : 'Escreve o teu nome.'),
     morada: (v) => (v.trim().length >= 4 ? '' : 'Escreve a morada (rua e número).'),
     cp: (v) => (!v ? 'Escreve o código postal.' : /^\d{4}-\d{3}$/.test(v) ? '' : 'O código postal tem 7 algarismos, ex.: 3720-123.'),
@@ -421,38 +452,43 @@ if (formFin) {
   }
   formFin.addEventListener('focusout', (e) => { const i = e.target; if (i.matches('input') && (i.value || i.getAttribute('aria-invalid') === 'true')) validar(i); });
   formFin.addEventListener('input', (e) => { const i = e.target; if (i.getAttribute('aria-invalid') === 'true') validar(i); });
-  const janela = $('[data-janela-previa]');
-  janela?.addEventListener('click', (e) => { if (e.target === janela || e.target.closest('[data-fechar-janela]')) janela.close(); });
-  formFin.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const campos = $$('input', formFin).filter((i) => REGRAS[i.name]);
-    const maus = campos.filter((i) => !validar(i));
-    if (maus.length) { maus[0].focus(); maus[0].scrollIntoView({ block: 'center', behavior: menosMovimento() ? 'auto' : 'smooth' }); return; }
-    const calc = (await linhasCalculadas()).filter((c) => c.r.ok);
-    const total = Number(fin.dataset.total || 0);
-    const pag = formFin.querySelector('input[name="pagamento"]:checked').value;
-    const dados = Object.fromEntries(new FormData(formFin));
-    try { sessionStorage.setItem('cc:ultima', JSON.stringify({ nome: dados.nome, pagamento: pag, total, linhas: calc.map((c) => ({ nome: c.p.nome, resumo: c.r.resumo, qtd: c.linha.qtd, total: c.r.total, foto: c.p.foto })) })); } catch { /* sem sessão: a confirmação de exemplo fica sem resumo */ }
-    const telTxt = (dados.tel || '').replace(/\D/g, '').replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
-    $('[data-previa-texto]', janela).textContent = pag === 'mbway'
-      ? `Com MB WAY, chegava agora ao telemóvel ${telTxt} um pedido de ${euro(total)} para aceitares na app (tens 4 minutos).`
-      : pag === 'multibanco'
-        ? `Com Multibanco, aparecia a entidade e a referência para pagares ${euro(total)}; a referência seguia também por email.`
-        : `Com cartão, Apple Pay ou Google Pay, seguias para a página segura da Stripe para pagar ${euro(total)}.`;
-    janela.showModal();
+  formFin.addEventListener('input', atualizarEnvio);
+  formFin.addEventListener('change', atualizarEnvio);
+  formFin.addEventListener('submit', (e) => e.preventDefault()); // o Enter num campo não envia: o botão é a ligação
+  let enviado = false;
+  botaoEnviar.addEventListener('click', (e) => {
+    const maus = $$('input', formFin).filter((i) => REGRAS[i.name]).filter((i) => !validar(i));
+    if (maus.length) {
+      e.preventDefault();
+      maus[0].focus();
+      maus[0].scrollIntoView({ block: 'center', behavior: menosMovimento() ? 'auto' : 'smooth' });
+      return;
+    }
+    if (!pedidoFin) return; // sem o catálogo, a ligação abre a conversa sem texto
+    atualizarEnvio(); // o endereço que este toque abre
+    const { total } = contasFin();
+    const nome = new FormData(formFin).get('nome');
+    try { sessionStorage.setItem('cc:ultima', JSON.stringify({ nome, total, wa: botaoEnviar.href, linhas: pedidoFin.calc.map((c) => ({ nome: c.p.nome, resumo: c.r.resumo, qtd: c.linha.qtd, total: c.r.total, foto: c.p.foto })) })); } catch { /* sem sessão: o obrigado fica sem resumo */ }
+    enviado = true;
   });
+  // Quem volta do WhatsApp (este separador esteve escondido) passa ao obrigado, onde o carrinho se esvazia.
+  // Só ao voltar: se a página saísse logo, um browser que abre o WhatsApp no mesmo separador perdia a mensagem.
+  const irObrigado = () => { if (enviado) { enviado = false; location.assign(`${BASE}/obrigado/`); } };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') irObrigado(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) irObrigado(); });
 }
 
-// ── Obrigado (exemplo) ──
+// ── Obrigado: o resumo do que seguiu pelo WhatsApp, a mensagem para abrir outra vez e o carrinho vazio ──
 const obrigado = $('[data-obrigado]');
 if (obrigado) {
   try {
     const u = JSON.parse(sessionStorage.getItem('cc:ultima') || 'null');
     if (u) {
+      if (!u.limpo) { gravarCarrinho([]); u.limpo = true; sessionStorage.setItem('cc:ultima', JSON.stringify(u)); }
       $('[data-nome-obrigado]').textContent = u.nome ? `, ${u.nome.trim().split(/\s+/)[0]}` : '';
+      if (/^https:\/\/wa\.me\/\d+\?text=/.test(u.wa || '')) { $('[data-abrir-whatsapp]').href = u.wa; $('[data-reabrir]').hidden = false; }
       const r = $('[data-resumo-obrigado]');
-      const meio = { mbway: 'MB WAY', multibanco: 'Multibanco', cartao: 'Cartão' }[u.pagamento] || '';
-      r.innerHTML = `<p class="etiqueta">Encomenda CC-EXEMPLO</p>${u.linhas.map((l) => `<div class="linha" style="grid-template-columns:56px minmax(0,1fr) auto"><div class="linha__foto" style="width:56px;height:70px">${l.foto ? `<img src="${esc(l.foto)}" alt="" width="56" height="70">` : ''}</div><div><p class="linha__nome">${esc(l.nome)}</p><p class="linha__resumo">${l.resumo.map(esc).join(' · ')}${l.resumo.length ? ' · ' : ''}Quantidade: ${l.qtd}</p></div><p class="linha__preco">${euro(l.total)}</p></div>`).join('')}<dl class="contas"><div class="contas__total"><dt>Total pago${meio ? ` com ${meio}` : ''}</dt><dd>${euro(u.total)}</dd></div></dl>`;
+      r.innerHTML = `${u.linhas.map((l) => `<div class="linha" style="grid-template-columns:56px minmax(0,1fr) auto"><div class="linha__foto" style="width:56px;height:70px">${l.foto ? `<img src="${esc(l.foto)}" alt="" width="56" height="70">` : ''}</div><div><p class="linha__nome">${esc(l.nome)}</p><p class="linha__resumo">${l.resumo.map(esc).join(' · ')}${l.resumo.length ? ' · ' : ''}Quantidade: ${l.qtd}</p></div><p class="linha__preco">${euro(l.total)}</p></div>`).join('')}<dl class="contas"><div class="contas__total"><dt>Total <small>com IVA</small></dt><dd>${euro(u.total)}</dd></div></dl>`;
       r.hidden = false;
     }
   } catch { /* sem resumo */ }
