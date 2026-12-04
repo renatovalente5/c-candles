@@ -65,31 +65,51 @@ for (const [nomeMotor, motor] of [['chromium', chromium], ['webkit', webkit]]) {
     await p.locator('[data-aviso-flutuante] button').click();
     await p.waitForTimeout(250);
     conferir((await p.locator('[data-pagina-carrinho] .linha').count()) === 2, `${tag}: desfazer`);
-    // 5. Finalizar: erros, código postal, entrega em mão, total, janela
+    // 5. Finalizar: erros, código postal, entrega em mão, total e a encomenda pelo WhatsApp (o wa.me não sai daqui)
+    await ctx.route(/^https:\/\/(wa\.me|api\.whatsapp\.com)\//, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>WhatsApp</title>' }));
+    const texto = (u) => (new URL(u).searchParams.get('text') || '').replace(/[  ]/g, ' '); // o «€» leva espaço inseparável
+    const mensagem = async () => texto(await p.locator('[data-enviar]').getAttribute('href'));
     await p.goto(BASE + '/finalizar/', { waitUntil: 'networkidle' });
     const total1 = await p.locator('[data-total-final]').textContent();
     conferir(total1.includes('29,10'), `${tag}: total com portes 4,90 = 29,10 (${total1})`);
-    await p.locator('[data-pagar]').click();
+    await p.locator('[data-enviar]').click();
+    await p.waitForTimeout(300);
+    conferir(ctx.pages().length === 1, `${tag}: com erros, o WhatsApp não abre`);
     conferir(await p.locator('#email').evaluate((e) => e.getAttribute('aria-invalid') === 'true'), `${tag}: email marcado`);
     conferir(await p.locator('#email').evaluate((e) => document.activeElement === e), `${tag}: foco no 1.º erro`);
     await p.fill('#email', 'ana@exemplo.pt');
-    await p.fill('#tel', '912345678');
     await p.fill('#nome', 'Ana Silva');
     await p.fill('#morada', 'Rua das Flores, 12');
     await p.locator('#cp').pressSequentially('3720123');
     conferir((await p.inputValue('#cp')) === '3720-123', `${tag}: código postal com hífen`);
     await p.fill('#localidade', 'Oliveira de Azeméis');
+    const m1 = await mensagem();
+    conferir(m1.includes('Portes: 4,90 € (Portugal continental)') && m1.includes('Entrega: Rua das Flores, 12, 3720-123 Oliveira de Azeméis') && m1.includes('Total com IVA: 29,10 €'), `${tag}: mensagem com portes e morada (${m1.replace(/\n/g, ' | ')})`);
     await p.locator('label.opcao', { hasText: 'Entrega em mão' }).click();
     conferir(await p.locator('[data-morada]').isHidden(), `${tag}: morada escondida na entrega em mão`);
     conferir((await p.locator('[data-total-final]').textContent()).includes('24,20'), `${tag}: total sem portes 24,20`);
-    await p.locator('label.opcao', { hasText: 'Multibanco' }).click();
-    await p.locator('[data-pagar]').click();
-    await p.waitForTimeout(300);
-    conferir(await p.locator('[data-janela-previa]').evaluate((d) => d.open), `${tag}: janela da pré-visualização`);
-    await p.locator('[data-ver-confirmacao]').click();
+    await p.locator('label.opcao', { hasText: 'Transferência' }).click();
+    await p.fill('#notas', 'É para oferta');
+    const [wa] = await Promise.all([ctx.waitForEvent('page'), p.locator('[data-enviar]').click()]);
+    const waUrl = wa.url();
+    const m2 = texto(waUrl);
+    conferir(waUrl.startsWith('https://wa.me/351938142706?text='), `${tag}: abre o WhatsApp da loja (${waUrl.slice(0, 44)})`);
+    const linhasM2 = ['Olá! Quero fazer esta encomenda:', 'Artigos:', '- 1 × Queimador Pai Natal (', 'Aroma: Rolo de Canela', '— 15,00 € cada — 15,00 €', '- 1 × Vela Cidade de Natal (', '— 9,20 € cada — 9,20 €', 'Portes: grátis (Entrega em mão', 'Total com IVA: 24,20 €', 'Nome: Ana Silva', 'Email: ana@exemplo.pt', 'Pagamento: Transferência bancária', 'Notas: É para oferta'];
+    const faltam = linhasM2.filter((x) => !m2.includes(x));
+    conferir(!faltam.length && !m2.includes('Entrega: Rua'), `${tag}: a mensagem do WhatsApp (faltam: ${faltam.join(' / ')}; ${m2.replace(/\n/g, ' | ')})`);
+    conferir(p.url().endsWith('/finalizar/'), `${tag}: a loja fica no finalizar enquanto o WhatsApp abre (${p.url()})`);
+    await wa.close();
+    // Quem volta do WhatsApp (o separador esteve escondido) passa ao obrigado, e o carrinho fica vazio
+    await p.evaluate(() => {
+      const ver = (v) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); };
+      ver('hidden'); ver('visible');
+    });
+    await p.waitForURL('**/obrigado/');
     await p.waitForLoadState('networkidle');
     conferir((await p.locator('h1').textContent()).includes('Ana'), `${tag}: obrigada, Ana`);
     conferir((await p.locator('[data-resumo-obrigado]').textContent()).includes('24,20'), `${tag}: resumo 24,20`);
+    conferir((await p.locator('[data-abrir-whatsapp]').getAttribute('href')) === waUrl && await p.locator('[data-abrir-whatsapp]').isVisible(), `${tag}: «Abrir outra vez» com a mesma mensagem`);
+    conferir(await p.evaluate(() => localStorage.getItem('cc:carrinho:v1')) === '[]' && await p.locator('[data-conta]').first().isHidden(), `${tag}: o carrinho fica vazio`);
     // 6. Peça «desde»: sem comprar, com o WhatsApp
     await p.goto(BASE + '/produtos/ambientadores-de-natal/', { waitUntil: 'networkidle' });
     conferir((await p.locator('[data-preco]').textContent()).includes('desde 5,50'), `${tag}: ambientadores «desde 5,50 €»`);

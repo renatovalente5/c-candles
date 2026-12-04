@@ -115,3 +115,7 @@ export const porConfirmar = (o_que) => `[por confirmar: ${o_que}]`;
 
 /** Mensagem de WhatsApp para a loja (wa.me com o texto já escrito). */
 export const whatsapp = (numero, texto = '') => `https://wa.me/${numero}${texto ? '?text=' + encodeURIComponent(texto) : ''}`;
+
+/** ['MB WAY', 'transferência bancária'] → «MB WAY ou transferência bancária» (os meios de pagamento da loja). */
+export const enumerar = (xs, e = 'ou') => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} ${e} ${xs.at(-1)}` : xs[0] || '');
+export const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);

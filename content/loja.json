@@ -30,13 +30,10 @@
     "porConfirmar": true
   },
   "pagamentos": {
-    "modo": "online",
+    "modo": "whatsapp",
     "meios": [
       "MB WAY",
-      "Multibanco",
-      "Cartão",
-      "Apple Pay",
-      "Google Pay"
+      "transferência bancária"
     ]
   },
   "empresa": {

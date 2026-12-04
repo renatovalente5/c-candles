@@ -6,7 +6,7 @@ import {
   COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO,
   textoGarantia, ralHtml, destinatariosHtml, direitosHtml,
 } from '../legal-comum/index.mjs';
-import { url, esc, euro, icone, porConfirmar, whatsapp, foto } from './util.mjs';
+import { url, esc, euro, icone, porConfirmar, whatsapp, foto, enumerar } from './util.mjs';
 import { DESTINOS } from './seo.mjs';
 import { ldMigalhas } from './seo.mjs';
 
@@ -30,10 +30,11 @@ export function paginasDeTexto(loja) {
   const e = loja.empresa;
   const ent = loja.entrega;
   const meios = loja.pagamentos.meios;
-  const meiosTexto = `${meios.slice(0, -1).join(', ')} ou ${meios.at(-1)}`;
+  const meiosTexto = esc(enumerar(meios));
   const portes = ent.zonas.map((z) => `<li>${esc(z.nome)}: ${typeof z.portes === 'number' ? (z.portes === 0 ? 'sem portes' : euro(z.portes)) : 'confirmamos antes do pagamento'}</li>`).join('');
   const notaExemplo = ent.porConfirmar ? `<p class="nota-previa">${porConfirmar('os portes e a transportadora; os valores são um exemplo')}</p>` : '';
-  const comoSeFaz = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos: meios, linguas: ['português'], urlTermos: url('/termos/'), prazoConfirmacao: 'no próprio dia', arquivo: '10 anos' });
+  // O «Finalizar» manda a encomenda pelo WhatsApp: fica feita quando o cliente confirma o resumo da loja
+  const comoSeFaz = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'whatsapp', pagamentos: [enumerar(meios)], linguas: ['português'], urlTermos: url('/termos/'), arquivo: '10 anos' });
 
   const contactos = {
     caminho: '/contactos/', titulo: DESTINOS.contactos.titulo, descricao: DESTINOS.contactos.descricao,
@@ -59,7 +60,7 @@ export function paginasDeTexto(loja) {
 <h2>Portes</h2>
 <ul>${portes}</ul>
 ${notaExemplo}
-<p>Os portes aparecem antes de pagares. Na entrega em mão combinamos o dia e o sítio por mensagem.</p>
+<p>Os portes aparecem no resumo, antes de enviares a encomenda. Na entrega em mão combinamos o dia e o sítio por mensagem.</p>
 <h2>Prazos</h2>
 <p>As peças em stock seguem em ${esc(ent.prazo)}. As lembranças e as peças por encomenda têm o prazo que combinarmos contigo antes de pagares.</p>
 <h2>Devoluções</h2>
@@ -77,7 +78,7 @@ ${identificacao(e)}
 <h2>2. Como se faz a encomenda</h2>
 ${comoSeFaz}
 <h2>3. Preços e pagamento</h2>
-<p>Os preços incluem IVA. Os portes aparecem antes da encomenda. Paga-se por ${meiosTexto}, no fim da encomenda. Com Multibanco, a encomenda só avança depois de a referência ser paga e fica sem efeito se não for paga dentro do prazo indicado.</p>
+<p>Os preços incluem IVA. O total, com os portes, vem no resumo que enviamos pelo WhatsApp antes de a encomenda ficar feita. Paga-se por ${meiosTexto}, depois de confirmada a encomenda.</p>
 <h2>4. Peças personalizadas e por encomenda</h2>
 <p>As lembranças e as peças personalizadas fazem-se depois de combinados o texto, as cores e o prazo. O texto é usado exatamente como foi escrito no pedido.</p>
 <h2>5. Prazos e entrega</h2>
@@ -104,7 +105,7 @@ ${identificacao(e)}
   <li><strong>Carrinho:</strong> fica guardado só no teu browser (armazenamento local), para não o perderes entre páginas. Não usamos cookies nem estatísticas.</li>
 </ul>
 <h2>A quem os damos</h2>
-${destinatariosHtml({ alojamento: 'github', pagamentos: 'stripe', instagram: true }, { formato: 'lista' })}
+${destinatariosHtml({ alojamento: 'github-pages', pagamentos: 'mbway-manual', whatsapp: true, instagram: true }, { formato: 'lista' })}
 <h2>Os teus direitos</h2>
 ${direitosHtml({ email: e.email || porConfirmar('email') })}`,
     'Política de privacidade da C’Candles.', { indexar: false }),

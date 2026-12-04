@@ -2,7 +2,7 @@
 // telemóvel (FORA do <header>: o vidro do topo faria dele a caixa do position:fixed), a gaveta do carrinho,
 // o rodapé e os scripts. Desenho A «Porcelana» (propostas/a.mjs), escolhido para o site a 17 nov 2026.
 import { livroReclamacoes } from '../legal-comum/index.mjs';
-import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, BASE, whatsapp } from './util.mjs';
+import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, BASE, whatsapp, enumerar, maiuscula } from './util.mjs';
 
 export const VERSAO = { css: '', js: '' }; // preenchido pelo build (resumo dos ficheiros: cache do GitHub Pages)
 export const MENU = [
@@ -27,7 +27,7 @@ function topo(caminho, { simples = false } = {}) {
     return `<header class="topo topo--simples"><div class="contentor topo__grelha">
   <a class="topo__voltar" href="${url('/carrinho/')}">${icone('voltar', 'icone icone--p')}<span>Carrinho</span></a>
   <a class="topo__logo" href="${url('/')}" aria-label="C'Candles, página inicial">${logoPalavra(200)}</a>
-  <span class="topo__seguro">${icone('cadeado', 'icone icone--p')}<span>Pagamento seguro</span></span>
+  <span class="topo__seguro">${icone('whatsapp', 'icone icone--p')}<span>Encomenda pelo WhatsApp</span></span>
 </div></header>`;
   }
   return `<header class="topo"><div class="contentor topo__grelha">
@@ -85,7 +85,7 @@ function rodape(loja, catalogo) {
       <li>${icone('whatsapp', 'icone icone--p')}<a href="${whatsapp(loja.whatsapp)}" rel="noopener">WhatsApp</a></li>
       <li>${icone('instagram', 'icone icone--p')}<a href="https://www.instagram.com/${loja.instagram}/" rel="noopener">@${esc(loja.instagram)}</a></li>
       <li>${icone('carrinha', 'icone icone--p')}<span>Envios para todo o país</span></li>
-      <li>${icone('cadeado', 'icone icone--p')}<span>MB WAY, Multibanco e cartão</span></li>
+      <li>${icone('cadeado', 'icone icone--p')}<span>${esc(maiuscula(enumerar(loja.pagamentos.meios, 'e')))}</span></li>
     </ul></div>
   </div>
   <div class="rodape__legal"><span>© ${new Date().getFullYear()} C'Candles</span><div><a href="${url('/termos/')}">Termos</a><a href="${url('/privacidade/')}">Privacidade</a><a href="${url('/envios-e-devolucoes/')}">Devoluções</a>${livroReclamacoes({ classe: 'lr-discreto' })}</div></div>

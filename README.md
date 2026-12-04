@@ -7,17 +7,21 @@ decorativas e lembranças personalizadas, feitos à mão em Oliveira de Azeméis
 `_site/`. O GitHub Pages publica-o a cada mudança, e o **painel** (o projeto `c-candles-painel`, à parte) é por onde
 a loja muda o conteúdo.
 
-O site sai em **pré-visualização**: com `noindex` (não aparece nas pesquisas) e sem o pagamento online ligado (o
-«Finalizar» confere a encomenda e acaba numa janela que o diz). Os dados legais que ainda faltam aparecem no site
-como «[por confirmar: …]» e preenchem-se no painel, em «Dados da loja».
+O site sai em **pré-visualização**: com `noindex` (não aparece nas pesquisas). Os dados legais que ainda faltam
+aparecem no site como «[por confirmar: …]» e preenchem-se no painel, em «Dados da loja».
+
+**As encomendas vão pelo WhatsApp da loja.** O «Finalizar» abre o WhatsApp (o número em `whatsapp`, em
+`content/loja.json`) com a encomenda já escrita: artigos, portes, total com IVA, nome, morada, email e a forma de
+pagamento (de `pagamentos.meios`). A loja responde com o resumo, e a encomenda fica feita quando o cliente o confirma;
+paga-se depois. O número e as formas de pagamento mudam-se no painel, em «Dados da loja».
 
 ## O que está aqui
 
 | Pasta ou ficheiro | O que é |
 | --- | --- |
-| `content/` | O conteúdo: `loja.json` (dados da loja, envios, dados legais), `catalogo.json` (categorias, coleções, aromas, ocasiões), `fotos.json` (as descrições das fotografias) e um ficheiro por produto em `content/produtos/`. **Muda-se no painel.** |
+| `content/` | O conteúdo: `loja.json` (dados da loja, o WhatsApp das encomendas, as formas de pagamento, envios, dados legais), `catalogo.json` (categorias, coleções, aromas, ocasiões), `fotos.json` (as descrições das fotografias) e um ficheiro por produto em `content/produtos/`. **Muda-se no painel.** |
 | `media/fotos/` | As fotografias originais (JPEG). O painel junta-lhe as novas. |
-| `src/` | O gerador: `build.mjs` (o princípio), as páginas, o SEO, e `src/lib/regras.mjs` (as regras dos preços, das escolhas e do que pode ser publicado). |
+| `src/` | O gerador: `build.mjs` (o princípio), as páginas, o SEO, e `src/lib/regras.mjs` (as regras dos preços, das escolhas e do que pode ser publicado; o carrinho, no browser, usa a mesma cópia). |
 | `assets/` | CSS, letras, ícones, logótipos e o JavaScript do carrinho. |
 | `scripts/imagens.py` | As versões web das fotografias (AVIF, WebP e JPEG; precisa do Pillow). |
 | `scripts/testar.mjs` | Os testes do conteúdo e dos preços. |
@@ -37,8 +41,8 @@ python3 -m http.server 8977 -d _site    # e abre http://127.0.0.1:8977/
 ```
 
 `node src/build.mjs --base=/c-candles --site=https://<conta>.github.io` constrói como no GitHub Pages (o site numa
-pasta); `--producao` tira o `noindex` e faz parar a publicação se faltarem os dados que a lei pede — só quando o
-pagamento estiver ligado e os dados legais preenchidos.
+pasta); `--producao` tira o `noindex` e faz parar a publicação se faltarem os dados que a lei pede — só quando os
+dados legais estiverem preenchidos.
 
 ## Publicar no GitHub Pages
 
