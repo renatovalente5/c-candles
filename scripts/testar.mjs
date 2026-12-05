@@ -171,9 +171,14 @@ conferir(Object.values(R.ECRAS).every(Boolean) && R.ecraDe('produto:x:preco') ==
   && R.ecraDe('colecao:x:fotos') === 'Categorias e coleções' && R.ecraDe('loja:whatsapp') === 'Dados da loja' && R.ecraDe('nada') === '', 'o ecrã de cada problema');
 conferir(R.problemas({ ...conteudo, ficheiros }).every((p) => p.ecra), 'cada problema diz o ecrã');
 {
-  const hoje = R.problemasDeProducao(loja).map((p) => p.chave).sort().join();
-  const pronta = { ...loja, entrega: { ...loja.entrega, porConfirmar: false }, empresa: { nome: 'A', nif: '1', morada: 'M', email: 'e@x.pt' } };
-  conferir(hoje === 'loja:entrega:porConfirmar,loja:legal' && R.problemasDeProducao(pronta).length === 0 && R.problemasDeProducao(loja).every((p) => p.classe === 'bloqueia' && p.ecra === 'Dados da loja'),
+  // Com dados de faz-de-conta, nunca os de hoje: a Cristiana preenche os dados legais e confirma os portes no painel,
+  // e isso não pode parar a publicação.
+  const pronta = { ...loja, entrega: { ...loja.entrega, porConfirmar: false }, empresa: { ...loja.empresa, nome: 'A', nif: '1', morada: 'M', email: 'e@x.pt' } };
+  const porConfirmar = { ...pronta, entrega: { ...pronta.entrega, porConfirmar: true } };
+  const semNif = { ...pronta, empresa: { ...pronta.empresa, nif: null } };
+  const chaves = (l) => R.problemasDeProducao(l).map((p) => p.chave).sort().join();
+  conferir(chaves(pronta) === '' && chaves(porConfirmar) === 'loja:entrega:porConfirmar' && chaves(semNif) === 'loja:legal'
+    && [porConfirmar, semNif, loja].every((l) => R.problemasDeProducao(l).every((p) => p.classe === 'bloqueia' && p.ecra === 'Dados da loja')),
     'em produção: os dados legais e os portes confirmados param a publicação');
 }
 
