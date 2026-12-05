@@ -6,7 +6,7 @@
  * ou require.
  *
  * O preço de uma linha do carrinho NUNCA vem do browser: refaz-se aqui a partir do produto e da escolha
- * (o índice de cada opção, o aroma, o texto). A forma veio das lojas da Franja Kids e da LF Mobile.
+ * (o índice de cada opção, o aroma, o texto). A forma veio de outras lojas.
  *
  * Um produto (content/produtos/<slug>.json; o slug é o fim do endereço, /produtos/<slug>/, e não muda):
  *   nome, categoria, colecoes[], preco (euros) | sobConsulta: true (+ precoDesde?, euros), frase, fotos[], destaque,

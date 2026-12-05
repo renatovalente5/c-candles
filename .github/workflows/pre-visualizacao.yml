@@ -5,8 +5,8 @@
 # (ex.: https://ccandles.pt) e, se for preciso, SITE_BASE («/» para a raiz). O scripts/endereco.mjs explica as
 # regras; o README diz como ligar um domínio próprio.
 #
-# O site sai em PRÉ-VISUALIZAÇÃO (noindex, sem pagamentos ligados: o finalizar confere tudo e acaba numa janela de
-# pré-visualização; os dados legais por escrever aparecem como «[por confirmar: …]»).
+# O site sai em PRÉ-VISUALIZAÇÃO (noindex; as encomendas vão pelo WhatsApp da loja; os dados legais por escrever
+# aparecem como «[por confirmar: …]»).
 #
 # O PAINEL grava no main e acompanha as corridas deste workflow: o job «publicar» acabado bem quer dizer
 # «publicado»; as razões de uma publicação parada são as anotações ::error do imagens.py, do testar.mjs e do

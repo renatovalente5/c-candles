@@ -48,9 +48,10 @@ dados legais estiverem preenchidos.
 
 1. Cria um repositório **público** na conta do GitHub da loja (ex.: `c-candles`; o GitHub Pages grátis só publica
    repositórios públicos — o histórico do conteúdo fica visível, mas os commits do painel saem em nome da App, sem o
-   email de ninguém) e envia este projeto para lá:
+   email de ninguém) e envia este projeto para lá (vindo de um zip, sem a pasta `.git`, começa pela primeira linha):
 
    ```sh
+   git init -b main && git add -A && git commit -m "O site da C'Candles"     # só se veio de um zip
    git remote remove origin 2>/dev/null; git remote add origin https://github.com/<conta>/c-candles.git
    git push -u origin main
    ```
