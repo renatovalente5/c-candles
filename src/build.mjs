@@ -13,6 +13,7 @@ import { RAIZ, BASE, SITE_URL, PRODUCAO, PREVIA, lerTexto, absoluto, url, carreg
 import { pagina, VERSAO } from './layout.mjs';
 import * as P from './paginas.mjs';
 import { paginasDeTexto } from './textos.mjs';
+import { VERIFICACOES } from './seo.mjs';
 
 const SAIDA = RAIZ + '_site/';
 const ler = (f) => JSON.parse(lerTexto(f));
@@ -140,8 +141,26 @@ if (frases.length) parar('Frases proibidas (legal-comum):', frases, { tecnico: t
 // ── robots.txt e sitemap (só as páginas de destino; as legais ficam de fora, com noindex) ──
 const indexaveis = paginas.filter((p) => p.indexar !== false && !p.caminho.endsWith('.html'));
 writeFileSync(SAIDA + 'robots.txt', PREVIA ? 'User-agent: *\nAllow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${absoluto('/sitemap.xml')}\n`);
-const hoje = new Date().toISOString().slice(0, 10);
-writeFileSync(SAIDA + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexaveis.map((p) => `<url><loc>${absoluto(p.caminho)}</loc><lastmod>${hoje}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+// O <lastmod> sai do git, nunca do relógio: a última mudança dos ficheiros de que a página sai (o que entra em todas e,
+// numa ficha, o ficheiro do produto; nas outras, todos os produtos, que aparecem nas listas). Com a hora, para duas
+// publicações no mesmo dia não terem a mesma data. Sem o histórico do git (um zip, uma cópia de ensaio) fica sem data.
+// No CI, o checkout traz o histórico todo (fetch-depth: 0): numa cópia rasa, todas teriam a data do último commit.
+const COMUNS = ['src', 'assets/css', 'assets/js', 'assets/marca', 'content/loja.json', 'content/catalogo.json', 'content/fotos.json'];
+const dataDoGit = (caminhos) => {
+  try { return execFileSync('git', ['log', '-1', '--format=%cI', '--', ...caminhos], { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; }
+};
+const dataDasListas = dataDoGit([...COMUNS, R.PASTAS.produtos]);
+const lastmod = (p) => {
+  const ficha = /^\/produtos\/([^/]+)\/$/.exec(p.caminho);
+  const d = ficha ? dataDoGit([...COMUNS, `${R.PASTAS.produtos}/${ficha[1]}.json`]) : dataDasListas;
+  return /^\d{4}-\d\d-\d\dT/.test(d) ? `<lastmod>${d}</lastmod>` : '';
+};
+writeFileSync(SAIDA + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexaveis.map((p) => `<url><loc>${absoluto(p.caminho)}</loc>${lastmod(p)}</url>`).join('\n')}\n</urlset>\n`);
+// Em produção: as provas de que o domínio é da loja, para o Bing Webmaster e para o IndexNow (scripts/indexnow.mjs).
+if (PRODUCAO) {
+  writeFileSync(SAIDA + 'BingSiteAuth.xml', `<?xml version="1.0"?>\n<users>\n\t<user>${VERIFICACOES.bing}</user>\n</users>\n`);
+  writeFileSync(SAIDA + `${VERIFICACOES.indexnow}.txt`, VERIFICACOES.indexnow);
+}
 writeFileSync(SAIDA + '.nojekyll', '');
 
 console.log(`site: ${paginas.length} páginas (${lista.length} produtos) em _site/${BASE ? ` com base ${BASE}` : ''}${PREVIA ? ', pré-visualização (noindex)' : ''}`);

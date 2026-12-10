@@ -93,3 +93,8 @@ export function ldProduto(loja, catalogo, p) {
     },
   };
 }
+
+// ── Os códigos que provam aos motores de busca que o domínio é da loja (só saem no site em produção) ──
+// bing: o código da CONTA do Bing Webmaster (o mesmo em todos os sites da conta), no /BingSiteAuth.xml;
+// indexnow: a chave pública do IndexNow (scripts/indexnow.mjs), no /<chave>.txt.
+export const VERIFICACOES = { bing: 'DE1BA388910A8DC62D873CAEEF7B2BB8', indexnow: '2c5308b60c60ae02e7f1dbe990acd39d' };
