@@ -105,7 +105,7 @@ ${identificacao(e)}
   <li><strong>Carrinho:</strong> fica guardado só no teu browser (armazenamento local), para não o perderes entre páginas. Não usamos cookies nem estatísticas.</li>
 </ul>
 <h2>A quem os damos</h2>
-${destinatariosHtml({ alojamento: 'github-pages', pagamentos: 'mbway-manual', whatsapp: true, instagram: true }, { formato: 'lista' })}
+${destinatariosHtml({ alojamento: 'cloudflare', dns: 'cloudflare', pagamentos: 'mbway-manual', whatsapp: true, instagram: true }, { formato: 'lista' })}
 <h2>Os teus direitos</h2>
 ${direitosHtml({ email: e.email || porConfirmar('email') })}`,
     'Política de privacidade da C’Candles.', { indexar: false }),
