@@ -4,7 +4,7 @@ Site da **C'Candles** (@c_candles.pt): queimadores, wax melts e snapbar em 16 ar
 decorativas e lembranças personalizadas, feitos à mão em Oliveira de Azeméis.
 
 É um site estático: um gerador em Node (sem dependências) lê o conteúdo em `content/` e escreve as páginas em
-`_site/`. O GitHub Pages publica-o a cada mudança, e o **painel** (o projeto `c-candles-painel`, à parte) é por onde
+`_site/`. O workflow publica-o num **Worker da Cloudflare** a cada mudança, e o **painel** (o projeto `c-candles-painel`, à parte) é por onde
 a loja muda o conteúdo.
 
 O site sai em **pré-visualização**: com `noindex` (não aparece nas pesquisas). Os dados legais que ainda faltam
@@ -26,7 +26,8 @@ paga-se depois. O número e as formas de pagamento mudam-se no painel, em «Dado
 | `scripts/imagens.py` | As versões web das fotografias (AVIF, WebP e JPEG; precisa do Pillow). |
 | `scripts/testar.mjs` | Os testes do conteúdo e dos preços. |
 | `scripts/endereco.mjs` | O endereço do site publicado (para o workflow). |
-| `.github/workflows/pre-visualizacao.yml` | A publicação no GitHub Pages. |
+| `.github/workflows/pre-visualizacao.yml` | A publicação: constrói, confere e põe o site no Worker da Cloudflare. |
+| `scripts/preparar-cloudflare.sh` | Os `_redirects` e os `_headers` do Worker (o workflow corre-o sobre o `_site/`). |
 | `legal-comum/` | Os textos legais partilhados (livre resolução, garantia, RAL…). |
 
 ## Construir no computador
@@ -40,40 +41,29 @@ node src/build.mjs                      # escreve _site/ para http://127.0.0.1:8
 python3 -m http.server 8977 -d _site    # e abre http://127.0.0.1:8977/
 ```
 
-`node src/build.mjs --base=/c-candles --site=https://<conta>.github.io` constrói como no GitHub Pages (o site numa
-pasta); `--producao` tira o `noindex` e faz parar a publicação se faltarem os dados que a lei pede — só quando os
+`node src/build.mjs --base=/c-candles --site=https://<conta>.github.io` constrói o site para uma pasta (como numa
+pré-visualização sem domínio); `--producao` tira o `noindex` e faz parar a publicação se faltarem os dados que a lei pede — só quando os
 dados legais estiverem preenchidos.
 
-## Publicar no GitHub Pages
+## Publicar (Cloudflare)
 
-1. Cria um repositório **público** na conta do GitHub da loja (ex.: `c-candles`; o GitHub Pages grátis só publica
-   repositórios públicos — o histórico do conteúdo fica visível, mas os commits do painel saem em nome da App, sem o
-   email de ninguém) e envia este projeto para lá (vindo de um zip, sem a pasta `.git`, começa pela primeira linha):
+O site está em **https://ccandles.pt**, num Worker da Cloudflare só com ficheiros estáticos (`c-candles-site`, na rota
+`ccandles.pt/*`). Uma loja não pode ficar no GitHub Pages: as regras do GitHub não deixam.
 
-   ```sh
-   git init -b main && git add -A && git commit -m "O site da C'Candles"     # só se veio de um zip
-   git remote remove origin 2>/dev/null; git remote add origin https://github.com/<conta>/c-candles.git
-   git push -u origin main
-   ```
+Cada envio para o `main` (um «Gravar» do painel, ou um commit à mão) faz correr o workflow «Pré-visualização»:
+- **construir**: os testes, as imagens, o site em `_site/` e os `_redirects` e `_headers` do Worker
+  (`scripts/preparar-cloudflare.sh`: cada pasta com `index.html` serve-se em `/<pasta>/`, e `/<pasta>` vai para lá
+  com um 301);
+- **publicar**: o `wrangler deploy` do `_site/`, sem o código do repositório (só o que a construção deixou).
 
-2. No repositório: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Em **Actions**, a corrida «Pré-visualização» do envio constrói e publica. Se não arrancou, **Run workflow**.
-   O site fica em `https://<conta>.github.io/c-candles/`.
+O que o workflow precisa, em **Settings → Secrets and variables → Actions**:
+- o segredo `CLOUDFLARE_API_TOKEN`: um token só deste site («c-candles CI»), com *Workers Scripts: Edit* e *Account
+  Settings: Read* na conta, e *Workers Routes: Edit* na zona `ccandles.pt`;
+- as variáveis `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID` e `SITE_URL` (`https://ccandles.pt`, sem barra no fim).
 
-### Com o domínio da loja
-
-1. O domínio com o DNS na Cloudflare (o mesmo que o painel usa; o README do painel diz como).
-2. No GitHub, **Settings → Secrets and variables → Actions → Variables → New repository variable**:
-   `SITE_URL` = `https://o-dominio.pt` (sem barra no fim). O site passa a ser construído para a raiz desse domínio
-   (`SITE_BASE` só é precisa para outro caminho; `/` é a raiz).
-3. **Settings → Pages → Custom domain**: `o-dominio.pt` → **Save**. Com a publicação por GitHub Actions não há
-   ficheiro `CNAME` no repositório: o domínio fica nas definições (e o painel nunca escreve um `CNAME`).
-4. No DNS da Cloudflare, para o domínio sem «www», quatro registos **A** — `185.199.108.153`, `185.199.109.153`,
-   `185.199.110.153`, `185.199.111.153` — e um **CNAME** `www` → `<conta>.github.io`, todos em **DNS only** (a nuvem
-   cinzenta: o GitHub tem de ver o domínio para fazer o certificado). Quando o GitHub disser que o certificado
-   está pronto, liga **Enforce HTTPS**.
-5. **Actions → Pré-visualização → Run workflow**, para as páginas saírem com o endereço novo.
-6. No painel, o `SITE_URL` do `wrangler.toml` passa a ser o mesmo endereço (e publica-se outra vez o painel).
+No DNS da zona, os registos de `ccandles.pt` estão com a nuvem laranja (o Worker só responde a pedidos que passam
+pela Cloudflare), e uma regra de redirecionamento leva `www.ccandles.pt` para `https://ccandles.pt` (301), com o
+mesmo caminho.
 
 ## Como o painel muda o conteúdo
 
