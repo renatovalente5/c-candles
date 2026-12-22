@@ -4,6 +4,9 @@
 // O preço nunca vem da página: refaz-se com as regras (./regras.mjs, cópia de src/lib/regras.mjs).
 import { conferirEscolha, linhaDoCarrinho, portesDe, centimos, opcoesDe, modoDoAroma, compravel, LIMITES } from './regras.mjs';
 
+/* As visitas do site: a página e de onde se veio, sem cookies nem nada guardado no browser. Recarregar ou voltar atrás não é outra visita. */
+try { if (!navigator.webdriver) navigator.sendBeacon('/visita', JSON.stringify({ c: location.pathname, o: /^(reload|back_forward)$/.test((performance.getEntriesByType('navigation')[0] || {}).type) ? location.hostname : document.referrer ? new URL(document.referrer).hostname : '' })); } catch (e) { /* contar nunca estraga a página */ }
+
 const BASE = document.documentElement.dataset.base || '';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
