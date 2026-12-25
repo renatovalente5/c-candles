@@ -115,17 +115,29 @@ conferir(preco('vela-coffee-first', {}, esgotado).unitario === 1350, 'a vela de 
 conferir(R.disponivel({ id: 'x' }) && !R.disponivel({ id: 'x', disponivel: false }) && !R.disponivel(null), 'disponível');
 
 // 6. O que o painel pode estragar: o gerador pára (bloqueia), esconde o produto (neutraliza) ou só avisa (os problemas
-//    que o conteúdo de hoje já tem não contam)
-const com = (mudar, comFicheiros = false) => { const c = structuredClone(conteudo); mudar(c); return R.problemas(comFicheiros ? { ...c, ficheiros } : c); };
+//    que o conteúdo de hoje já tem não contam). Os produtos mudados são três de ensaio, juntos à cópia: os da Cristiana
+//    podem sair do site, ou deixar de ter opções ou aromas, e isso não pára nada.
 const tem = (lista, classe, chave) => lista.some((p) => p.classe === classe && p.chave === chave);
 const A0 = catalogo.aromas[0].id;
 const C0 = catalogo.categorias[0].id;
 const COL0 = catalogo.colecoes[0].id;
 const O0 = catalogo.ocasioes[0].id;
-const comOpcoes = Object.values(produtos).find((p) => R.noSite(p) && p.opcoes?.length).slug;
-const comAromas = Object.values(produtos).find((p) => R.noSite(p) && R.modoDoAroma(p) === 'sempre').slug;
-const seWax = Object.values(produtos).find((p) => R.noSite(p) && R.modoDoAroma(p) === 'se-wax').slug;
-const umaFoto = produtos[comOpcoes].fotos[0];
+const umaFoto = Object.keys(fotos).find((f) => ficheiros.fotos.includes(f));
+const comOpcoes = 'produto-de-ensaio';
+const comAromas = 'wax-de-ensaio';
+const seWax = 'queimador-de-ensaio';
+const deEnsaio = (slug, resto) => ({ slug, nome: 'De ensaio', categoria: C0, preco: 12.5, frase: 'Uma frase.', fotos: [umaFoto], ordem: 1, publicado: true, ...resto });
+const osAromas = catalogo.aromas.map((a) => a.id);
+const ENSAIO = {
+  [comOpcoes]: deEnsaio(comOpcoes, { opcoes: [{ id: 'caixa', nome: 'Embalagem', valores: [{ nome: 'Sem caixa', suplemento: 0 }, { nome: 'Com caixa', suplemento: 1.5 }] }] }),
+  [comAromas]: deEnsaio(comAromas, { aromas: osAromas }),
+  [seWax]: deEnsaio(seWax, { aromas: osAromas, opcoes: [{ id: 'levar', nome: 'Levar com', valores: [{ nome: 'Só o queimador', suplemento: 0 }, { nome: 'Snapbar 35 g', suplemento: 3, aroma: true }] }] }),
+};
+const comEnsaio = { ...conteudo, produtos: { ...produtos, ...ENSAIO } };
+const com = (mudar, comFicheiros = false) => { const c = structuredClone(comEnsaio); mudar(c); return R.problemas(comFicheiros ? { ...c, ficheiros } : c); };
+const dosDeEnsaio = (lista) => lista.filter((p) => !p.chave.startsWith('produto:') || Object.keys(ENSAIO).some((s) => p.chave.startsWith(`produto:${s}:`)));
+conferir(R.modoDoAroma(ENSAIO[comAromas]) === 'sempre' && R.modoDoAroma(ENSAIO[seWax]) === 'se-wax'
+  && !com((c) => { for (const a of c.catalogo.aromas) a.disponivel = true; }, true).some((p) => Object.keys(ENSAIO).some((s) => p.chave.startsWith(`produto:${s}:`))), 'os três produtos de ensaio passam as regras');
 conferir(tem(com((c) => { c.loja.whatsapp = '+351 912'; }), 'bloqueia', 'loja:whatsapp'), 'WhatsApp que não é número: bloqueia');
 conferir(tem(com((c) => { c.loja.instagram = 'c candles'; }), 'bloqueia', 'loja:instagram'), 'Instagram com espaços: bloqueia');
 conferir(tem(com((c) => { c.loja.entrega.prazo = ' '; }), 'bloqueia', 'loja:entrega:prazo'), 'sem prazo: bloqueia');
@@ -157,11 +169,11 @@ conferir(tem(com((c) => { c.produtos[comAromas].aromas = ['nao-existe']; }), 'ne
 const semAromas = (c, slug) => { for (const a of c.catalogo.aromas) if (c.produtos[slug].aromas.includes(a.id)) a.disponivel = false; };
 conferir(tem(com((c) => semAromas(c, comAromas)), 'neutraliza', `produto:${comAromas}:aromas`), 'sem nenhum aroma disponível: esconde o produto');
 conferir(tem(com((c) => semAromas(c, seWax)), 'avisa', `produto:${seWax}:aromas`), 'queimador sem aromas disponíveis: só avisa');
-conferir(!com((c) => { c.catalogo.aromas[0].disponivel = false; }).some((p) => p.classe !== 'avisa'), 'um aroma esgotado não pára nada');
+conferir(!dosDeEnsaio(com((c) => { for (const a of c.catalogo.aromas) a.disponivel = a.id !== A0; })).some((p) => p.classe !== 'avisa'), 'um aroma esgotado não pára nada');
 conferir(com((c) => { c.produtos[comOpcoes].publicado = false; }).every((p) => !p.chave.startsWith(`produto:${comOpcoes}:`)), 'um produto fora do site não é problema');
 
 // 7. Os ficheiros (o que há em media/fotos/): uma fotografia sem ficheiro esconde o produto; uma sem descrição bloqueia
-const semFicheiro = R.problemas({ ...conteudo, ficheiros: { fotos: ficheiros.fotos.filter((f) => f !== umaFoto) } });
+const semFicheiro = R.problemas({ ...comEnsaio, ficheiros: { fotos: ficheiros.fotos.filter((f) => f !== umaFoto) } });
 conferir(semFicheiro.some((p) => p.classe === 'neutraliza' && p.chave === `produto:${comOpcoes}:foto`), 'uma fotografia sem ficheiro esconde o produto');
 conferir(R.problemas({ ...conteudo, ficheiros: { fotos: [...ficheiros.fotos, 'sem-descricao'] } }).some((p) => p.chave === 'foto:sem-descricao:alt' && p.classe === 'bloqueia'), 'uma fotografia sem descrição bloqueia (como o imagens.py)');
 for (const p of Object.values(produtos).filter(R.noSite)) for (const f of p.fotos || []) conferir(Boolean(fotos[f]?.alt), `${p.slug}: a fotografia ${f} tem descrição`);
@@ -182,11 +194,23 @@ conferir(R.problemas({ ...conteudo, ficheiros }).every((p) => p.ecra), 'cada pro
     'em produção: os dados legais e os portes confirmados param a publicação');
 }
 
-// 9. Nada de frases proibidas nos textos do conteúdo
-const tudo = JSON.stringify({ loja, catalogo, produtos });
-conferir(!/obrigação de pagar/i.test(tudo), 'sem «obrigação de pagar»');
+// 9. Nada de alegações que se têm de provar, nem de frases proibidas, nos textos do conteúdo: cada uma diz o ecrã onde se
+//    corrige e a palavra que sai. Um produto fora do site não conta.
+const PROIBIDAS = [
+  [/ecol[óo]gic\p{L}*|sustent[áa]ve\p{L}*|biodegrad\p{L}*|eco-?friendly/iu, 'que é uma alegação que se tem de provar: tira-a do texto.'],
+  [/obrigação de pagar/iu, 'que não se pode dizer aqui: tira-o do texto.'],
+];
+const dosTextos = [];
+const procurar = (onde, obj) => { const t = JSON.stringify(obj); for (const [re, porque] of PROIBIDAS) { const m = re.exec(t); if (m) dosTextos.push(`${onde} diz «${m[0]}», ${porque}`); } };
+procurar('Dados da loja: um texto', loja);
+for (const c of catalogo.categorias) procurar(`Categorias e coleções: a categoria «${c.nome}»`, c);
+for (const c of catalogo.colecoes) procurar(`Categorias e coleções: a coleção «${c.nome}»`, c);
+for (const a of catalogo.aromas) procurar(`Aromas: o aroma «${a.nome}»`, a);
+for (const o of catalogo.ocasioes) procurar(`Ocasiões: «${o.nome}»`, o);
+for (const p of Object.values(produtos).filter(R.noSite)) procurar(`Produtos: «${p.nome}»`, p);
+for (const t of dosTextos) conferir(false, t);
+conferir(PROIBIDAS[0][0].test('Cera ecológica') && PROIBIDAS[0][0].test('sustentável') && !PROIBIDAS[0][0].test('Feito à mão') && PROIBIDAS[1][0].test('com obrigação de pagar'), 'as palavras procuradas');
 conferir(!R.problemas.toString().includes('eco-friendly'), 'sem alegações ecológicas nas regras');
-conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'sem alegações ecológicas no conteúdo');
 
 console.log(`${ok} testes certos${falhas.length ? `, ${falhas.length} falhas:\n - ` + falhas.join('\n - ') : ''}`);
 // As anotações (no GitHub Actions): os problemas do conteúdo com a frase das regras (o ecrã antes de «: »), como as do
@@ -197,7 +221,8 @@ if (falhas.length && process.env.GITHUB_ACTIONS === 'true') {
   const anotar = (t) => { const m = /^([^:]{3,80}?): (.+)$/s.exec(String(t)); console.log(m ? `::error title=${propriedade(m[1])}::${dados(m[2])}` : `::error::${dados(t)}`); };
   const doConteudoSo = [...new Map(doConteudo.map((p) => [p.chave, p])).values()];
   for (const p of doConteudoSo.slice(0, 10)) anotar(p.mensagem);
-  const outras = falhas.filter((f) => !/^problemas (no conteúdo|com os ficheiros): /.test(f));
-  for (const f of outras.slice(0, Math.max(0, 10 - doConteudoSo.length))) anotar(`${f} (Não se corrige no painel.)`);
+  for (const t of dosTextos.slice(0, Math.max(0, 10 - doConteudoSo.length))) anotar(t);
+  const outras = falhas.filter((f) => !/^problemas (no conteúdo|com os ficheiros): /.test(f) && !dosTextos.includes(f));
+  for (const f of outras.slice(0, Math.max(0, 10 - doConteudoSo.length - dosTextos.length))) anotar(`${f} (Não se corrige no painel.)`);
 }
 process.exit(falhas.length ? 1 : 0);
