@@ -3,6 +3,7 @@
 // o rodapé e os scripts. Desenho A «Porcelana» (propostas/a.mjs), escolhido para o site a 17 nov 2026.
 import { livroReclamacoes } from '../legal-comum/index.mjs';
 import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, BASE, whatsapp, enumerar, maiuscula } from './util.mjs';
+import { assinatura } from './assinatura-r-digital.mjs';
 
 export const VERSAO = { css: '', js: '' }; // preenchido pelo build (resumo dos ficheiros: cache do GitHub Pages)
 export const MENU = [
@@ -89,7 +90,8 @@ function rodape(loja, catalogo) {
     </ul></div>
   </div>
   <div class="rodape__legal"><span>© ${new Date().getFullYear()} C'Candles</span><div><a href="${url('/termos/')}">Termos</a><a href="${url('/privacidade/')}">Privacidade</a><a href="${url('/envios-e-devolucoes/')}">Devoluções</a>${livroReclamacoes({ classe: 'lr-discreto' })}</div></div>
-</div></footer>`;
+</div>
+${assinatura()}</footer>`;
 }
 
 /**
@@ -128,7 +130,7 @@ ${simples ? '' : menuTelemovel(loja, catalogo)}
 <main id="conteudo">
 ${corpo}
 </main>
-${simples ? `<footer class="rodape rodape--simples"><div class="contentor rodape__legal"><span>© ${new Date().getFullYear()} C'Candles</span><div><a href="${url('/termos/')}">Termos</a><a href="${url('/privacidade/')}">Privacidade</a><a href="${url('/envios-e-devolucoes/')}">Devoluções</a>${livroReclamacoes({ classe: 'lr-discreto' })}</div></div></footer>` : rodape(loja, catalogo)}
+${simples ? `<footer class="rodape rodape--simples"><div class="contentor rodape__legal"><span>© ${new Date().getFullYear()} C'Candles</span><div><a href="${url('/termos/')}">Termos</a><a href="${url('/privacidade/')}">Privacidade</a><a href="${url('/envios-e-devolucoes/')}">Devoluções</a>${livroReclamacoes({ classe: 'lr-discreto' })}</div></div>${assinatura()}</footer>` : rodape(loja, catalogo)}
 ${gaveta()}
 <div class="aviso-flutuante" role="status" aria-live="polite" data-aviso-flutuante></div>
 </body>
