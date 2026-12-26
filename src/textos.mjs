@@ -4,12 +4,18 @@
 // Livro de Reclamações só no rodapé, discreto; o WhatsApp só como ligação, sem o número.
 import {
   COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO,
-  textoGarantia, ralHtml, destinatariosHtml, direitosHtml,
+  textoGarantia, ralHtml, centrosPorConcelho, destinatariosHtml, direitosHtml,
 } from '../legal-comum/index.mjs';
 import { url, esc, euro, icone, porConfirmar, whatsapp, foto, enumerar } from './util.mjs';
 import { DESTINOS } from './seo.mjs';
 import { ldMigalhas } from './seo.mjs';
 
+// Os centros de arbitragem: os do concelho da loja (a localidade do painel, onde se escreve o que se quiser: «Oliveira de Azeméis,
+// Aveiro» também serve). Se não se reconhece nenhum concelho no que lá está, vai a lista dos centros de todo o país.
+const centros = (localidade) => {
+  const concelho = [localidade, ...String(localidade ?? '').split(/[,;()/–—-]/)].find((x) => centrosPorConcelho(String(x ?? '').trim()).length);
+  return concelho === undefined ? ralHtml({ ambito: 'nacional' }) : ralHtml({ ambito: 'local', concelhos: [concelho.trim()] });
+};
 const valor = (v, falta) => (typeof v === 'string' && v.trim() ? esc(v.trim()) : porConfirmar(falta));
 const identificacao = (e) => `<ul class="identificacao">
   <li><span>Nome</span> ${valor(e.nome, 'nome ou firma')}</li>
@@ -91,7 +97,7 @@ ${comoSeFaz}
 <h2>8. Segurança das velas e dos wax melts</h2>
 <p>Não deixes velas ou queimadores acesos sem vigilância, usa-os numa superfície estável e resistente ao calor, longe de crianças, animais e materiais inflamáveis.</p>
 <h2>9. Litígios e reclamações</h2>
-${ralHtml({ ambito: 'local', concelhos: [loja.localidade] })}
+${centros(loja.localidade)}
 <p>Pode também usar o <a href="https://www.livroreclamacoes.pt/inicio" rel="noopener">Livro de Reclamações Eletrónico</a>.</p>`,
     'Termos e condições da loja online da C’Candles.', { indexar: false }),
 
