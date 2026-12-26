@@ -584,10 +584,9 @@ a.cartao-contacto:hover { background: var(--areia-2); }
 @media (max-width: 420px) { .rodape__colunas > div:last-child { grid-column: 1 / -1; } }
 
 /* ── Aviso flutuante (adicionado ao carrinho, erros de rede) ── */
-.aviso-flutuante { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 60; translate: -50% 20px; opacity: 0; pointer-events: none; background: var(--tinta); color: var(--fundo); padding: 12px 18px; border-radius: 999px; font: 500 14px var(--sans); transition: opacity .2s, translate .3s var(--ease); max-width: calc(100% - 32px); }
+/* espera fora do ecrã, e não invisível sobre a borda de baixo: aí o Safari do iPhone lia-o a ele, e a cor da faixa do fim não seguia por trás da barra */
+.aviso-flutuante { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 60; translate: -50% calc(100% + 40px + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; background: var(--tinta); color: var(--fundo); padding: 12px 18px; border-radius: 999px; font: 500 14px var(--sans); transition: opacity .2s, translate .3s var(--ease); max-width: calc(100% - 32px); }
 .aviso-flutuante--visto { opacity: 1; translate: -50% 0; }
-/* enquanto não se vê, sai da borda de baixo no fim da página: o Safari do iPhone lia-o a ele, e a cor da faixa não seguia por trás da barra */
-.assinatura-rd-vista .aviso-flutuante:not(.aviso-flutuante--visto) { translate: -50% 90px; }
 
 /* ── Entradas ao descer (só o que está abaixo do ecrã; sem JS ou com menos movimento, tudo à vista) ── */
 @media (prefers-reduced-motion: no-preference) {
