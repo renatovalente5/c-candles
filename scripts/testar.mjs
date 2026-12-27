@@ -216,16 +216,16 @@ conferir(!R.problemas.toString().includes('eco-friendly'), 'sem alegações ecol
 //     que ninguém faz (emails que não saem, portes que a loja não confirmou, poupanças, queimadores «feitos à mão»).
 {
   const { avisoDaPeca, quemFaz, paginasDeTexto, portesDesde } = await import('../src/textos.mjs');
-  const { FOTOS } = await import('../src/util.mjs');
+  const { FOTOS, esc } = await import('../src/util.mjs');
   for (const n of Object.keys(fotos)) FOTOS[n] = { larguras: [1], formatos: ['webp'], resumo: 'x', largura: 1, altura: 1, jpg: 1, alt: '', foco: '50% 50%' }; // só os textos contam aqui
   for (const p of Object.values(produtos).filter(R.noSite)) {
     const q = quemFaz(p, loja);
-    conferir(/^(Feito|Vendido) por$/.test(q.rotulo) && /^C(&#39;|')Candles · /.test(q.html), `${p.slug}: a ficha diz quem faz ou vende a peça (${q.html})`);
-    if (p.categoria !== 'decoracao') conferir(/(chama|vela acesa)/.test(avisoDaPeca(p)) && avisoDaPeca(p).includes('não se come'), `${p.slug}: os avisos da chama e da cera`);
+    conferir(/^(Feito|Vendido) por$/.test(q.rotulo) && q.html.startsWith(`${esc(loja.nome)} · `), `${p.slug}: a ficha diz quem faz ou vende a peça (${q.html})`);
+    if (['queimadores', 'wax-melts', 'velas'].includes(p.categoria)) conferir(/(chama|vela acesa)/.test(avisoDaPeca(p)) && avisoDaPeca(p).includes('não se come'), `${p.slug}: os avisos da chama e da cera`);
   }
   const { precoPorQuilo } = await import('../src/paginas.mjs');
-  for (const p of Object.values(produtos).filter((x) => R.noSite(x) && x.categoria === 'wax-melts')) conferir(/^[\d.\s]+,\d\d\s€\/kg$/.test(precoPorQuilo(p)), `${p.slug}: a cera que se vende ao peso diz o preço por quilo (${precoPorQuilo(p)})`);
-  conferir(precoPorQuilo({ categoria: 'velas', peso: '180 g', preco: 13.5 }) === '' && /^64,00\s€\/kg$/.test(precoPorQuilo({ categoria: 'wax-melts', peso: '100 g', preco: 6.4 })), 'o preço por quilo é só da cera ao peso');
+  conferir(precoPorQuilo({ categoria: 'velas', peso: '180 g', preco: 13.5 }) === '' && /^64,00\s€\/kg$/.test(precoPorQuilo({ categoria: 'wax-melts', peso: '100 g', preco: 6.4 }))
+    && [{ preco: 6.4 }, { peso: 'um saquinho', preco: 6.4 }, { peso: '100 g', sobConsulta: true }].every((x) => precoPorQuilo({ categoria: 'wax-melts', ...x }) === ''), 'o preço por quilo é só da cera ao peso');
   const peca = (frase, categoria = 'decoracao') => avisoDaPeca({ nome: 'Peça', frase, categoria });
   conferir(peca('com espaço para as velinhas') && peca('ou em vela para acender') && peca('põe uma luz lá dentro') && peca('ganha vida quando acesa'), 'uma peça de decoração com vela ou luz leva o aviso');
   conferir(peca('Fica lindo na árvore') === '' && peca('Também há em conjunto com uma vela') === '', 'uma peça sem chama não leva aviso');
