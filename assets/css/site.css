@@ -324,6 +324,7 @@ p, li, dd, label, summary { text-wrap: pretty; }
 .ficha__info { display: grid; gap: 16px; padding-top: 6px; }
 .ficha__info h1 { font-size: clamp(34px, 4vw, 52px); }
 .ficha__preco { font: 400 22px var(--sans); }
+.ficha__preco small { margin-left: 6px; font-size: 14.5px; color: var(--tinta-2); }
 .ficha__frase { color: var(--tinta-2); font-size: 16.5px; max-width: 52ch; }
 .ficha__notas { background: var(--areia); border-radius: var(--r-m); padding: 18px 20px 8px; }
 .ficha__notas .etiqueta { margin-bottom: 8px; }

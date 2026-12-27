@@ -17,6 +17,11 @@ export function precoTexto(p) {
   const varia = opcoesDe(p).some((o) => o.valores.some((v) => v.suplemento > 0));
   return (varia ? 'desde ' : '') + euro(p.preco);
 }
+/** O preço por quilo da cera que se vende ao peso (DL 138/90, arts. 1.º, n.º 3, e 6.º, n.º 2); uma vela inteira é uma peça. */
+export function precoPorQuilo(p) {
+  const g = p.categoria === 'wax-melts' && typeof p.preco === 'number' && !p.sobConsulta ? /^(\d+(?:,\d+)?)\s*g$/.exec(String(p.peso ?? '').trim()) : null;
+  return g ? `${euro((p.preco * 1000) / Number(g[1].replace(',', '.')))}/kg` : '';
+}
 function pista(p) {
   if (p.sobConsulta) return '';
   if (p._notas?.length) return p._notas.join(' · ');
@@ -344,7 +349,7 @@ export function produto(d, p) {
     <div class="ficha__info">
       <p class="etiqueta">${etiqueta}</p>
       <h1>${esc(p.nome)}</h1>
-      <p class="ficha__preco" data-preco>${precoTexto(p)}</p>
+      <p class="ficha__preco"><span data-preco>${precoTexto(p)}</span>${precoPorQuilo(p) ? ` <small>${precoPorQuilo(p)}</small>` : ''}</p>
       <p class="ficha__frase">${esc(p.frase)}</p>
       ${notasFixas}
       ${comprar}
