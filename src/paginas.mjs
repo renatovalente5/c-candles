@@ -108,7 +108,7 @@ export function inicio(d) {
     ${a.foto ? `<div class="aroma-destaque__foto">${foto(a.foto, { sizes: '(max-width:900px) 92vw, 300px', alt: '' })}</div>`
     : `<div class="aroma-destaque__foto" style="--c:${a.cor};background:linear-gradient(140deg,var(--c),color-mix(in oklab,var(--c) 40%,#fff))"><span class="aroma__inicial" aria-hidden="true">${esc(a.nome.charAt(0))}</span></div>`}
     <div class="aroma-destaque__texto">
-      <p class="etiqueta">O mais pedido</p>
+      <p class="etiqueta">Dos mais pedidos</p>
       <h3>${esc(a.nome)}</h3>
       <p>${esc(a.frase)}</p>
       ${piramide(a)}
