@@ -4,6 +4,7 @@
 // páginas não voltam ao topo; as garantias uma vez só, no fim da página inicial; nada de informação repetida.
 import { url, esc, euro, foto, fotoJpg, fotoMedia, fotoPequena, icone, logoSimbolo, whatsapp, enumerar, maiuscula, FOTOS } from './util.mjs';
 import { opcoesDe, modoDoAroma, compravel, centimos } from './lib/regras.mjs';
+import { avisoDaPeca, portesDesde, quemFaz } from './textos.mjs';
 import { TITULO_INICIO, DESTINOS, CATEGORIAS as SEO_CAT, COLECOES as SEO_COL, ldLoja, ldSite, ldMigalhas, ldProduto, descricaoDoProduto, resumir } from './seo.mjs';
 
 const seta = () => icone('seta', 'icone icone--p');
@@ -77,7 +78,7 @@ export function inicio(d) {
   <div class="capa__texto">
     <p class="etiqueta">Natal 2026 · Edição limitada</p>
     <h1>O Natal mais <em>cheiroso</em> de sempre.</h1>
-    <p class="capa__frase">Queimadores novos e ${porExtenso(nNatal)} aromas de Natal, feitos à mão em Oliveira de Azeméis e em quantidades limitadas.</p>
+    <p class="capa__frase">Queimadores novos e ${porExtenso(nNatal)} aromas de Natal, em quantidades limitadas.</p>
     <div class="botoes"><a class="botao" href="${url('/natal/')}">Ver a coleção de Natal ${seta()}</a><a class="botao botao--claro" href="${url('/aromas/')}">Conhecer os aromas</a></div>
   </div>
   <div class="capa__fotos">
@@ -93,7 +94,7 @@ export function inicio(d) {
 </div></section>
 
 <section class="seccao"><div class="contentor">
-  ${cabeca({ etiqueta: natal.etiqueta, titulo: esc(natal.nome), frase: 'Escolhe o queimador e o aroma que vai com ele. Com snapbar ou wax melts, poupas 1 €.', ligacao: [`Ver a coleção (${daNatal.length})`, '/natal/'] })}
+  ${cabeca({ etiqueta: natal.etiqueta, titulo: esc(natal.nome), frase: 'Escolhe o queimador e o aroma que vai com ele.', ligacao: [`Ver a coleção (${daNatal.length})`, '/natal/'] })}
   ${grelha(destaques)}
 </div></section>
 
@@ -146,7 +147,7 @@ export function inicio(d) {
 </ul></div></section>`;
   return {
     caminho: '/', titulo: `C'Candles — ${TITULO_INICIO}`,
-    descricao: 'Queimadores, wax melts em 16 aromas, velas e lembranças personalizadas, feitos à mão em Oliveira de Azeméis. Coleção de Natal 2026 em quantidades limitadas.',
+    descricao: 'Velas, wax melts em 16 aromas e lembranças personalizadas, feitos à mão em Oliveira de Azeméis, e queimadores a condizer. Coleção de Natal 2026 em quantidades limitadas.',
     corpo, ld: [ldSite(loja), ldLoja(loja)], classe: 'pagina-inicio',
   };
 }
@@ -170,7 +171,7 @@ export function loja(d, categoria = null) {
   const lista = ordenar(d.lista.filter((p) => !c || p.categoria === c.id), catalogo.colecoes);
   const caminho = c ? `/loja/${c.id}/` : '/loja/';
   const titulo = c ? c.nome : 'Loja';
-  const frase = c ? c.frase : 'Queimadores, wax melts, velas e decoração, feitos à mão em Oliveira de Azeméis. Escolhe o aroma na ficha de cada peça.';
+  const frase = c ? c.frase : 'Velas, wax melts e decoração, feitos à mão em Oliveira de Azeméis, e queimadores a condizer. Escolhe o aroma na ficha de cada peça.';
   const corpo = `
 <section class="pagina-topo"><div class="contentor">
   <h1>${esc(titulo)}</h1>
@@ -278,10 +279,8 @@ export function produto(d, p) {
   const valorTexto = (o, v, i) => {
     if (o.id === 'levar') {
       const total = base + v.suplemento;
-      const soma = base + centimos((v.nome.startsWith('Snapbar') ? precoDoProduto(catalogo, 'snapbar') : v.nome.startsWith('Wax') ? precoDoProduto(catalogo, 'wax-melts') : 0) ?? 0);
-      const poupa = v.suplemento && soma > total ? `<small>poupas ${euro((soma - total) / 100)}</small>` : '';
       const mini = v.nome.startsWith('Snapbar') && fotoSnap && FOTOS[fotoSnap] ? `<img class="opcao__miniatura" data-mini-snap src="${fotoPequena(fotoSnap)}" alt="" width="40" height="40" loading="lazy">` : '';
-      return `${mini}<span class="opcao__nome">${esc(v.nome)}</span><span class="opcao__preco">${euro(total / 100)}${poupa}</span>`;
+      return `${mini}<span class="opcao__nome">${esc(v.nome)}</span><span class="opcao__preco">${euro(total / 100)}</span>`;
     }
     return `<span class="opcao__nome">${esc(v.nome)}</span>${v.suplemento || i === 0 ? `<span class="opcao__preco">${euro((base + v.suplemento) / 100)}</span>` : ''}`;
   };
@@ -321,7 +320,9 @@ export function produto(d, p) {
 
   const detalhes = [...(p.peso ? [`Peso: ${p.peso}`] : []), ...(p.detalhes || [])];
   const notasFixas = aromaFixo ? `<div class="ficha__notas"><p class="etiqueta">Notas de ${esc(aromaFixo.nome)}</p>${piramide(aromaFixo)}</div>` : '';
-  const seguranca = ['queimadores', 'wax-melts', 'velas'].includes(p.categoria) ? `<div class="ficha__seguranca"><p class="etiqueta">Segurança</p><p>Nunca deixes uma vela ou um queimador aceso sem vigilância. Usa-o numa superfície estável e resistente ao calor, longe de crianças, animais e de coisas que ardam. Não mexas no queimador enquanto a cera estiver quente. <a href="${url('/ajuda/#como-usar')}">Como usar</a></p></div>` : '';
+  const aviso = avisoDaPeca(p);
+  const seguranca = aviso ? `<div class="ficha__seguranca"><p class="etiqueta">Atenção</p><p>${esc(aviso)}${p.categoria === 'decoracao' ? '' : ` <a href="${url('/ajuda/#como-usar')}">Como usar</a>`}</p></div>` : '';
+  const quem = quemFaz(p, loja);
 
   // Combina com: o queimador pede wax; o wax pede um queimador; a vela pede o mesmo aroma noutro formato
   let combina = [];
@@ -348,9 +349,10 @@ export function produto(d, p) {
       ${notasFixas}
       ${comprar}
       <ul class="ficha__entrega">
-        <li>${icone('carrinha', 'icone icone--p')}<span>Envio para todo o país em ${esc(loja.entrega.prazo)}. Portes desde ${euro(Math.min(...loja.entrega.zonas.filter((z) => z.portes > 0).map((z) => z.portes)))}.</span></li>
+        <li>${icone('carrinha', 'icone icone--p')}<span>Envio para todo o país em ${esc(loja.entrega.prazo)}. ${portesDesde(loja.entrega) ? `Portes desde ${portesDesde(loja.entrega)}.` : 'Dizemos-te os portes antes de pagares.'}</span></li>
         <li>${icone('local', 'icone icone--p')}<span>Entrega em mão em Oliveira de Azeméis, sem portes.</span></li>
         <li>${icone('troca', 'icone icone--p')}<span>Tens 14 dias para desistir depois de receberes. <a href="${url('/envios-e-devolucoes/')}">Envios e devoluções</a></span></li>
+        <li>${icone('mao', 'icone icone--p')}<span>${quem.rotulo}: ${quem.html}</span></li>
       </ul>
       ${detalhes.length ? `<ul class="ficha__detalhes">${detalhes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${seguranca}
@@ -412,7 +414,7 @@ export function carrinho(d) {
 <section class="contentor carrinho" data-pagina-carrinho>
   <div class="carrinho__linhas" data-linhas><p class="vazio__texto">A carregar…</p></div>
   <aside class="carrinho__resumo" data-resumo hidden>
-    <dl class="contas"><div><dt>Subtotal</dt><dd data-subtotal></dd></div><div class="contas__nota"><dt>Portes</dt><dd>desde ${euro(Math.min(...d.loja.entrega.zonas.filter((z) => z.portes > 0).map((z) => z.portes)))} · entrega em mão sem portes</dd></div></dl>
+    <dl class="contas"><div><dt>Subtotal</dt><dd data-subtotal></dd></div><div class="contas__nota"><dt>Portes</dt><dd>${portesDesde(d.loja.entrega) ? `desde ${portesDesde(d.loja.entrega)}` : 'dizemos-te antes de pagares'} · entrega em mão sem portes</dd></div></dl>
     <a class="botao botao--largo" href="${url('/finalizar/')}">Finalizar compra ${seta()}</a>
     <p class="carrinho__seguro">${icone('whatsapp', 'icone icone--p')} A encomenda segue pelo WhatsApp</p>
   </aside>
@@ -434,7 +436,7 @@ export function finalizar(d) {
       <div class="campo"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="next" required aria-describedby="email-ajuda"><p class="campo__ajuda" id="email-ajuda">Para a confirmação da encomenda.</p><p class="campo__erro" hidden></p></div>
     </fieldset>
     <fieldset class="bloco"><legend><span>2</span> Entrega</legend>
-      <div class="opcoes opcoes--lista" data-zonas>${zonas.map((z, i) => `<label class="opcao"><input type="radio" name="zona" value="${z.id}"${i === 0 ? ' checked' : ''}><span class="opcao__nome">${esc(z.nome)}<small>${z.id === 'mao' ? 'Combinamos o dia por mensagem' : `Em ${esc(loja.entrega.prazo)}`}</small></span><span class="opcao__preco">${z.portes ? euro(z.portes) : 'Grátis'}</span></label>`).join('')}</div>
+      <div class="opcoes opcoes--lista" data-zonas>${zonas.map((z, i) => `<label class="opcao"><input type="radio" name="zona" value="${z.id}"${i === 0 ? ' checked' : ''}><span class="opcao__nome">${esc(z.nome)}<small>${z.id === 'mao' ? 'Combinamos o dia por mensagem' : `Sai em ${esc(loja.entrega.prazo)}`}</small></span><span class="opcao__preco">${!z.portes ? 'Grátis' : loja.entrega.porConfirmar ? 'A confirmar' : euro(z.portes)}</span></label>`).join('')}</div>
       <div class="campo"><label for="nome">Nome</label><input id="nome" name="nome" type="text" autocomplete="name" enterkeyhint="next" required><p class="campo__erro" hidden></p></div>
       <div data-morada>
         <div class="campo"><label for="morada">Morada</label><input id="morada" name="morada" type="text" autocomplete="address-line1" enterkeyhint="next" required><p class="campo__erro" hidden></p></div>
@@ -451,13 +453,13 @@ export function finalizar(d) {
     </fieldset>
     <div class="finalizar__pagar">
       <a class="botao botao--largo botao--grande" href="${whatsapp(loja.whatsapp)}" target="_blank" rel="noopener" data-enviar>${icone('whatsapp', 'icone icone--p')}<span>Enviar pelo WhatsApp <span data-total-final></span></span></a>
-      <p class="finalizar__letra">Abre o WhatsApp com a encomenda já escrita: é só enviar. Ao encomendar aceitas os <a href="${url('/termos/')}">termos e condições</a>. Tens 14 dias para desistir da compra, exceto nas peças personalizadas (<a href="${url('/envios-e-devolucoes/')}">envios e devoluções</a>).</p>
+      <p class="finalizar__letra">Abre o WhatsApp com a encomenda já escrita: é só enviar. Ao encomendar aceitas os <a href="${url('/termos/')}" data-termos>termos e condições</a>. Tens 14 dias para desistir da compra, exceto nas peças personalizadas (<a href="${url('/envios-e-devolucoes/')}">envios e devoluções</a>).</p>
     </div>
   </form>
   <aside class="finalizar__resumo" data-resumo-finalizar>
     <h2>Resumo</h2>
     <div data-linhas-resumo></div>
-    <dl class="contas"><div><dt>Subtotal</dt><dd data-subtotal></dd></div><div><dt>Portes</dt><dd data-portes></dd></div><div class="contas__total"><dt>Total <small>com IVA</small></dt><dd data-total-resumo></dd></div></dl>
+    <dl class="contas"><div><dt>Subtotal</dt><dd data-subtotal></dd></div><div><dt>Portes</dt><dd data-portes></dd></div><div class="contas__total"><dt>Total <small data-nota-total></small></dt><dd data-total-resumo></dd></div></dl>
   </aside>
 </section>
 <template data-vazio-finalizar><div class="vazio"><p class="vazio__texto">O carrinho está vazio.</p><a class="botao" href="${url('/loja/')}">Ir à loja ${seta()}</a></div></template>`;
@@ -498,7 +500,7 @@ export function sobre(d) {
   </div>
   <div class="texto">
     <p>Ao início, nem tudo saía como planeado, e houve uma altura em que desistiu. Quatro meses depois voltou, à procura de novos produtos que funcionassem, e não parou mais: logo a seguir a dar a conhecer as primeiras velas, veio o convite para uma feira de Natal.</p>
-    <p>Hoje faz queimadores de todas as formas, wax melts e snapbar com aromas próprios, velas em copo, peças decorativas e lembranças para batizados, comunhões, casamentos e padrinhos. Tudo à mão, peça a peça, em Oliveira de Azeméis.</p>
+    <p>Hoje faz wax melts e snapbar com aromas próprios, velas em copo, peças decorativas e lembranças para batizados, comunhões, casamentos e padrinhos, à mão, peça a peça, em Oliveira de Azeméis. E escolhe os queimadores que vão com cada aroma.</p>
     <p>Se quiseres conhecer as peças ao vivo, a C'Candles está no Street Market de Oliveira de Azeméis a cada quinze dias. Para tudo o resto, há o <a href="${whatsapp(loja.whatsapp)}" rel="noopener">WhatsApp</a> e o <a href="https://www.instagram.com/${loja.instagram}/" rel="noopener">Instagram</a>.</p>
   </div>
 </div></section>
@@ -513,7 +515,7 @@ export function ajuda(d) {
     ['Quanto tempo dura o cheirinho?', 'Depende do tamanho da divisão e da quantidade de cera. Usa um ou dois quadradinhos (ou uma figurinha) de cada vez e repete a queima até o aroma acabar; quando acabar, troca a cera.'],
     ['Os queimadores levam vela?', 'Usam uma vela de réchaud (vela de chá) por baixo, que não vem incluída, a não ser que o diga a ficha.'],
     ['Posso escolher a cor e o aroma das peças?', 'Nas peças por encomenda (como as abóboras, os ambientadores e as lembranças), sim: diz-nos o que preferes por WhatsApp e combinamos.'],
-    ['Quanto custam os portes?', `${loja.entrega.zonas.map((z) => `${z.nome}: ${z.portes ? euro(z.portes) : 'grátis'}`).join('; ')}. Os portes aparecem no resumo, antes de enviares a encomenda.`],
+    ['Quanto custam os portes?', loja.entrega.porConfirmar ? 'Dizemos-te o valor pelo WhatsApp, com o total, antes de pagares. A entrega em mão em Oliveira de Azeméis não tem portes.' : `${loja.entrega.zonas.map((z) => `${z.nome}: ${z.portes ? euro(z.portes) : 'grátis'}`).join('; ')}. Os portes aparecem no resumo, antes de enviares a encomenda.`],
     ['Como posso pagar?', `${esc(maiuscula(enumerar(loja.pagamentos.meios)))}, depois de confirmarmos a encomenda pelo WhatsApp.`],
     ['Fazem lembranças para batizados e casamentos?', `Sim, é uma das coisas que mais fazemos. Vê as <a href="${url('/lembrancas/')}">lembranças</a> e pede o orçamento com a data e a quantidade.`],
   ];

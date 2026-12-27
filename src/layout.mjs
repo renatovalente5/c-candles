@@ -77,7 +77,7 @@ function rodape(loja, catalogo) {
   <div class="rodape__colunas">
     <div class="rodape__marca">
       <a href="${url('/')}" aria-label="C'Candles, página inicial">${logoCompleto(112)}</a>
-      <p>Queimadores, aromas e lembranças feitos à mão em Oliveira de Azeméis.</p>
+      <p>Velas, aromas e lembranças feitos à mão em Oliveira de Azeméis.</p>
       <div class="redes"><a href="https://www.instagram.com/${loja.instagram}/" rel="noopener" aria-label="Instagram da C'Candles">${icone('instagram', 'icone icone--p')}</a><a href="${whatsapp(loja.whatsapp)}" rel="noopener" aria-label="WhatsApp da C'Candles">${icone('whatsapp', 'icone icone--p')}</a></div>
     </div>
     <div><h2>Loja</h2><ul><li><a href="${url('/natal/')}">Natal</a></li>${catalogo.categorias.map((c) => `<li><a href="${url(`/loja/${c.id}/`)}">${esc(c.nome)}</a></li>`).join('')}<li><a href="${url('/lembrancas/')}">Lembranças</a></li><li><a href="${url('/aromas/')}">Aromas</a></li></ul></div>

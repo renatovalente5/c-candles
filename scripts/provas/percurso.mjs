@@ -70,8 +70,11 @@ for (const [nomeMotor, motor] of [['chromium', chromium], ['webkit', webkit]]) {
     const texto = (u) => (new URL(u).searchParams.get('text') || '').replace(/[  ]/g, ' '); // o «€» leva espaço inseparável
     const mensagem = async () => texto(await p.locator('[data-enviar]').getAttribute('href'));
     await p.goto(BASE + '/finalizar/', { waitUntil: 'networkidle' });
+    // Enquanto a loja não confirma os portes (entrega.porConfirmar), o site não anuncia nenhum valor
+    const porConfirmar = (await p.locator('[data-portes]').textContent()).includes('a confirmar');
     const total1 = await p.locator('[data-total-final]').textContent();
-    conferir(total1.includes('29,10'), `${tag}: total com portes 4,90 = 29,10 (${total1})`);
+    conferir(total1.includes(porConfirmar ? '24,20' : '29,10'), `${tag}: total ${porConfirmar ? 'sem os portes 24,20' : 'com portes 4,90 = 29,10'} (${total1})`);
+    conferir((await p.locator('[data-nota-total]').textContent()) === (porConfirmar ? 'sem os portes' : ''), `${tag}: o resumo diz se o total leva os portes`);
     await p.locator('[data-enviar]').click();
     await p.waitForTimeout(300);
     conferir(ctx.pages().length === 1, `${tag}: com erros, o WhatsApp não abre`);
@@ -84,7 +87,7 @@ for (const [nomeMotor, motor] of [['chromium', chromium], ['webkit', webkit]]) {
     conferir((await p.inputValue('#cp')) === '3720-123', `${tag}: código postal com hífen`);
     await p.fill('#localidade', 'Oliveira de Azeméis');
     const m1 = await mensagem();
-    conferir(m1.includes('Portes: 4,90 € (Portugal continental)') && m1.includes('Entrega: Rua das Flores, 12, 3720-123 Oliveira de Azeméis') && m1.includes('Total com IVA: 29,10 €'), `${tag}: mensagem com portes e morada (${m1.replace(/\n/g, ' | ')})`);
+    conferir(m1.includes(porConfirmar ? 'Portes: a confirmar (Portugal continental)' : 'Portes: 4,90 € (Portugal continental)') && m1.includes('Entrega: Rua das Flores, 12, 3720-123 Oliveira de Azeméis') && m1.includes(porConfirmar ? 'Total sem os portes: 24,20 €' : 'Total: 29,10 €'), `${tag}: mensagem com portes e morada (${m1.replace(/\n/g, ' | ')})`);
     await p.locator('label.opcao', { hasText: 'Entrega em mão' }).click();
     conferir(await p.locator('[data-morada]').isHidden(), `${tag}: morada escondida na entrega em mão`);
     conferir((await p.locator('[data-total-final]').textContent()).includes('24,20'), `${tag}: total sem portes 24,20`);
@@ -94,7 +97,7 @@ for (const [nomeMotor, motor] of [['chromium', chromium], ['webkit', webkit]]) {
     const waUrl = wa.url();
     const m2 = texto(waUrl);
     conferir(waUrl.startsWith('https://wa.me/351938142706?text='), `${tag}: abre o WhatsApp da loja (${waUrl.slice(0, 44)})`);
-    const linhasM2 = ['Olá! Quero fazer esta encomenda:', 'Artigos:', '- 1 × Queimador Pai Natal (', 'Aroma: Rolo de Canela', '— 15,00 € cada — 15,00 €', '- 1 × Vela Cidade de Natal (', '— 9,20 € cada — 9,20 €', 'Portes: grátis (Entrega em mão', 'Total com IVA: 24,20 €', 'Nome: Ana Silva', 'Email: ana@exemplo.pt', 'Pagamento: Transferência bancária', 'Notas: É para oferta'];
+    const linhasM2 = ['Olá! Quero fazer esta encomenda:', 'Artigos:', '- 1 × Queimador Pai Natal (', 'Aroma: Rolo de Canela', '— 15,00 € cada — 15,00 €', '- 1 × Vela Cidade de Natal (', '— 9,20 € cada — 9,20 €', 'Portes: grátis (Entrega em mão', 'Total: 24,20 €', `Condições: ${BASE}/termos/`, 'Nome: Ana Silva', 'Email: ana@exemplo.pt', 'Pagamento: Transferência bancária', 'Notas: É para oferta'];
     const faltam = linhasM2.filter((x) => !m2.includes(x));
     conferir(!faltam.length && !m2.includes('Entrega: Rua'), `${tag}: a mensagem do WhatsApp (faltam: ${faltam.join(' / ')}; ${m2.replace(/\n/g, ' | ')})`);
     conferir(p.url().endsWith('/finalizar/'), `${tag}: a loja fica no finalizar enquanto o WhatsApp abre (${p.url()})`);

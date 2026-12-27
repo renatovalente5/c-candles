@@ -6,7 +6,7 @@ import { absoluto, fotoJpg } from './util.mjs';
 export const TITULO_INICIO = 'Queimadores, wax melts e velas aromáticas feitas à mão';
 
 export const DESTINOS = {
-  loja: { titulo: 'Loja: queimadores, wax melts, velas e decoração', descricao: 'Queimadores, snapbar e wax melts em 16 aromas, velas em copo e peças decorativas, feitos à mão em Oliveira de Azeméis. Envio para todo o país.' },
+  loja: { titulo: 'Loja: queimadores, wax melts, velas e decoração', descricao: 'Velas, snapbar e wax melts em 16 aromas e peças decorativas, feitos à mão em Oliveira de Azeméis, e queimadores a condizer. Envio para todo o país.' },
   aromas: { titulo: 'Os aromas: notas de saída, coração e fundo', descricao: 'Os 16 aromas da C’Candles, de Sunday in Cashmere a Biscoitos da Avó: as notas de cada um, para escolheres o teu cheirinho.' },
   lembrancas: { titulo: 'Lembranças personalizadas para batizados e casamentos', descricao: 'Lembranças personalizadas para batizados, comunhões, casamentos, baby showers e padrinhos, feitas à mão em Oliveira de Azeméis. Pede o teu orçamento.' },
   sobre: { titulo: 'Sobre a C’Candles', descricao: 'A C’Candles nasceu em 2023, em Oliveira de Azeméis, do gosto da Cristiana Moreira por velas. Tudo feito à mão, peça a peça.' },

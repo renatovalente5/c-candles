@@ -367,7 +367,8 @@ const zonaFin = () => formFin.querySelector('input[name="zona"]:checked')?.value
 function contasFin() {
   const { calc, cat } = pedidoFin;
   const sub = calc.reduce((s, c) => s + c.r.total, 0);
-  const portes = portesDe({ entrega: cat.entrega }, zonaFin(), sub);
+  const certos = portesDe({ entrega: cat.entrega }, zonaFin(), sub);
+  const portes = certos && cat.entrega.porConfirmar ? null : certos; // sem valores confirmados pela loja, não se anuncia nenhum
   return { sub, portes, total: sub + (portes || 0) };
 }
 // O texto segue o TEXTO_ENCOMENDA_WHATSAPP da legal-comum: os artigos, os portes, o total com IVA e os dados de entrega
@@ -383,13 +384,14 @@ function mensagemFin() {
     'Artigos:',
     ...calc.map((c) => `- ${c.linha.qtd} × ${c.p.nome}${c.r.resumo.length ? ` (${c.r.resumo.join(' · ')})` : ''} — ${euro(c.r.unitario)} cada — ${euro(c.r.total)}`),
     `Portes: ${portes === null ? 'a confirmar' : portes ? euro(portes) : 'grátis'}${zona ? ` (${zona.nome})` : ''}`,
-    `Total com IVA: ${euro(total)}`,
+    `${portes === null ? 'Total sem os portes' : 'Total'}: ${euro(total)}`,
     `Nome: ${limpo(d.nome)}`,
     morada && `Entrega: ${morada}`,
     `Email: ${limpo(d.email)}`,
     d.nif && `NIF: ${String(d.nif).replace(/\D/g, '')}`,
     `Pagamento: ${limpo(d.pagamento)}`,
     limpo(d.notas) && `Notas: ${limpo(d.notas)}`,
+    `Condições: ${new URL($('[data-termos]', formFin).getAttribute('href'), location.href).href}`,
   ].filter(Boolean).join('\n');
 }
 const botaoEnviar = formFin && $('[data-enviar]', formFin);
@@ -409,6 +411,7 @@ async function desenharFinalizar() {
   $('[data-portes]', fin).textContent = portes === null ? 'a confirmar' : portes === 0 ? 'Grátis' : euro(portes);
   $('[data-total-resumo]', fin).textContent = euro(total);
   $('[data-total-final]', fin).textContent = euro(total);
+  $('[data-nota-total]', fin).textContent = portes === null ? 'sem os portes' : '';
   atualizarEnvio();
 }
 if (formFin) {

@@ -3,12 +3,35 @@
 // Regras da casa: a identificação NÃO vai no rodapé (vai aqui: Contactos, Termos, Privacidade); o
 // Livro de Reclamações só no rodapé, discreto; o WhatsApp só como ligação, sem o número.
 import {
-  COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO,
-  textoGarantia, ralHtml, centrosPorConcelho, destinatariosHtml, direitosHtml,
+  COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, formularioLivreResolucao,
+  textoGarantia, ralHtml, centrosPorConcelho, destinatariosHtml, direitosHtml, avisoDe, correioDe,
 } from '../legal-comum/index.mjs';
 import { url, esc, euro, icone, porConfirmar, whatsapp, foto, enumerar } from './util.mjs';
 import { DESTINOS } from './seo.mjs';
 import { ldMigalhas } from './seo.mjs';
+
+// ── O que a lei pede na ficha de cada peça (27 dez 2026) ──
+/** Quem faz a peça, com a morada e o email (enquanto não os há, a terra e a página dos contactos). Os queimadores são loiça
+    que a loja escolhe e vende: «Vendido por», até a Cristiana dizer quem os faz. */
+export function quemFaz(p, loja) {
+  const e = loja.empresa || {};
+  return {
+    rotulo: p.categoria === 'queimadores' ? 'Vendido por' : 'Feito por',
+    html: [esc(loja.nome), esc(e.morada?.trim() || loja.localidade), e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : `<a href="${url('/contactos/')}">Contactos</a>`].join(' · '),
+  };
+}
+/** Os avisos de segurança de uma peça ('' se não leva chama nem cera): as três categorias que ardem ou derretem e, na
+    decoração, as peças que o seu próprio texto diz que levam vela ou luz. */
+export function avisoDaPeca(p) {
+  const deCera = ['wax-melts', 'velas'].includes(p.categoria);
+  if (p.categoria === 'queimadores') return avisoDe(['chama', 'cera-que-parece-comida'], { extra: 'Não mexer no queimador enquanto a cera estiver quente.' });
+  if (p.categoria === 'wax-melts') return avisoDe(['cera-que-parece-comida', 'chama'], { extra: 'Não mexer no queimador enquanto a cera estiver quente.' }).replace('Leva chama e fica quente.', 'O queimador leva chama e fica quente.');
+  if (deCera) return avisoDe(['vela', 'cera-que-parece-comida']);
+  const t = [p.nome, p.frase, ...(p.detalhes || [])].join(' ');
+  return /velinha|em vela|com vela|\bluz\b|aces[ao]\b|acender/i.test(t) ? avisoDe('vela') : '';
+}
+/** Os portes que a ficha e o carrinho anunciam: nenhum valor enquanto a loja não os confirmar. */
+export const portesDesde = (ent) => (ent.porConfirmar ? '' : euro(Math.min(...ent.zonas.filter((z) => z.portes > 0).map((z) => z.portes))));
 
 // Os centros de arbitragem: os do concelho da loja (a localidade do painel, onde se escreve o que se quiser: «Oliveira de Azeméis,
 // Aveiro» também serve). Se não se reconhece nenhum concelho no que lá está, vai a lista dos centros de todo o país.
@@ -37,8 +60,9 @@ export function paginasDeTexto(loja) {
   const ent = loja.entrega;
   const meios = loja.pagamentos.meios;
   const meiosTexto = esc(enumerar(meios));
-  const portes = ent.zonas.map((z) => `<li>${esc(z.nome)}: ${typeof z.portes === 'number' ? (z.portes === 0 ? 'sem portes' : euro(z.portes)) : 'confirmamos antes do pagamento'}</li>`).join('');
-  const notaExemplo = ent.porConfirmar ? `<p class="nota-previa">${porConfirmar('os portes e a transportadora; os valores são um exemplo')}</p>` : '';
+  const portes = ent.zonas.map((z) => `<li>${esc(z.nome)}: ${z.portes === 0 ? 'sem portes' : ent.porConfirmar || typeof z.portes !== 'number' ? 'confirmamos-te o valor antes de pagares' : euro(z.portes)}</li>`).join('');
+  const osPortes = ent.porConfirmar ? 'Dizemos-te os portes e o total pelo WhatsApp, e só pagas depois de confirmares.' : 'Os portes aparecem no resumo, antes de enviares a encomenda.';
+  const formulario = e.nome && e.morada && e.email ? formularioLivreResolucao({ nome: e.nome, morada: e.morada, email: e.email }) : FORMULARIO_LIVRE_RESOLUCAO;
   // O «Finalizar» manda a encomenda pelo WhatsApp: fica feita quando o cliente confirma o resumo da loja
   const comoSeFaz = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'whatsapp', pagamentos: [enumerar(meios)], linguas: ['português'], urlTermos: url('/termos/'), arquivo: '10 anos' });
 
@@ -65,18 +89,17 @@ export function paginasDeTexto(loja) {
     texto('/envios-e-devolucoes/', 'Envios e devoluções', `Enviamos para todo o país em ${esc(ent.prazo)}.`, `
 <h2>Portes</h2>
 <ul>${portes}</ul>
-${notaExemplo}
-<p>Os portes aparecem no resumo, antes de enviares a encomenda. Na entrega em mão combinamos o dia e o sítio por mensagem.</p>
+<p>${osPortes} Na entrega em mão combinamos o dia e o sítio por mensagem.</p>
 <h2>Prazos</h2>
-<p>As peças em stock seguem em ${esc(ent.prazo)}. As lembranças e as peças por encomenda têm o prazo que combinarmos contigo antes de pagares.</p>
+<p>As peças em stock seguem em ${esc(ent.prazo)}. As lembranças e as peças por encomenda têm o prazo que combinarmos contigo antes de pagares. Sem outra data combinada, entregamos no máximo em 30 dias.</p>
 <h2>Devoluções</h2>
 <p>${LIVRE_RESOLUCAO}</p>
 <p>${SEM_LIVRE_RESOLUCAO_PERSONALIZADO}</p>
 <h2>Se chegar partido ou diferente do que pediste</h2>
 <p>Diz-nos logo, com uma fotografia, e resolvemos. ${textoGarantia({ feitoAMao: true })}</p>
 <h2>Como pedir</h2>
-<p>Por <a href="${whatsapp(loja.whatsapp)}" rel="noopener">WhatsApp</a>, por <a href="https://ig.me/m/${loja.instagram}" rel="noopener">mensagem no Instagram</a> ou por email para ${e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : porConfirmar('email')}. Também podes usar este formulário:</p>
-<pre>${esc(FORMULARIO_LIVRE_RESOLUCAO)}</pre>`, 'Portes, prazos de envio e devoluções na C’Candles: 14 dias para desistir das peças sem personalização.', { indexar: false }),
+<p>Por <a href="${whatsapp(loja.whatsapp)}" rel="noopener">WhatsApp</a>${e.email ? ',' : ' ou'} por <a href="https://ig.me/m/${loja.instagram}" rel="noopener">mensagem no Instagram</a>${e.email ? ` ou por email para <a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : ''}. Também podes usar este formulário:</p>
+<pre>${esc(formulario)}</pre>`, 'Portes, prazos de envio e devoluções na C’Candles: 14 dias para desistir das peças sem personalização.', { indexar: false }),
 
     texto('/termos/', 'Termos e condições', 'As condições das compras na loja online da C’Candles.', `
 <h2>1. Quem vende</h2>
@@ -84,18 +107,18 @@ ${identificacao(e)}
 <h2>2. Como se faz a encomenda</h2>
 ${comoSeFaz}
 <h2>3. Preços e pagamento</h2>
-<p>Os preços incluem IVA. O total, com os portes, vem no resumo que enviamos pelo WhatsApp antes de a encomenda ficar feita. Paga-se por ${meiosTexto}, depois de confirmada a encomenda.</p>
+<p>Os preços são finais, com os impostos incluídos. O total, com os portes, vem no resumo que enviamos pelo WhatsApp antes de a encomenda ficar feita. Paga-se por ${meiosTexto}, depois de confirmada a encomenda.</p>
 <h2>4. Peças personalizadas e por encomenda</h2>
 <p>As lembranças e as peças personalizadas fazem-se depois de combinados o texto, as cores e o prazo. O texto é usado exatamente como foi escrito no pedido.</p>
 <h2>5. Prazos e entrega</h2>
-<p>As peças em stock seguem para todo o país em ${esc(ent.prazo)}. A entrega em mão em Oliveira de Azeméis não tem portes e combina-se por mensagem.</p>
+<p>As peças em stock seguem para todo o país em ${esc(ent.prazo)}. A entrega em mão em Oliveira de Azeméis não tem portes e combina-se por mensagem. Sem outra data combinada, entregamos no máximo em 30 dias.</p>
 <h2>6. Direito de livre resolução</h2>
 <p>${LIVRE_RESOLUCAO}</p>
 <p>${SEM_LIVRE_RESOLUCAO_PERSONALIZADO}</p>
 <h2>7. Garantia</h2>
 <p>${textoGarantia({ feitoAMao: true })}</p>
 <h2>8. Segurança das velas e dos wax melts</h2>
-<p>Não deixes velas ou queimadores acesos sem vigilância, usa-os numa superfície estável e resistente ao calor, longe de crianças, animais e materiais inflamáveis.</p>
+<p>Não deixes velas ou queimadores acesos sem vigilância, usa-os numa superfície estável e resistente ao calor, longe de crianças, animais e materiais inflamáveis. A cera perfumada não se come, mesmo quando parece um doce.</p>
 <h2>9. Litígios e reclamações</h2>
 ${centros(loja.localidade)}
 <p>Pode também usar o <a href="https://www.livroreclamacoes.pt/inicio" rel="noopener">Livro de Reclamações Eletrónico</a>.</p>`,
@@ -112,9 +135,9 @@ ${identificacao(e)}
   <li><strong>Visitas:</strong> para saber quantas são, contamos as páginas vistas no próprio site, sem guardar nada no teu browser nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país (interesse legítimo).</li>
 </ul>
 <h2>A quem os damos</h2>
-${destinatariosHtml({ alojamento: 'cloudflare', dns: 'cloudflare', pagamentos: 'mbway-manual', whatsapp: true, instagram: true }, { formato: 'lista' })}
+${destinatariosHtml({ alojamento: 'cloudflare', dns: 'cloudflare', email: correioDe(e.email), pagamentos: 'mbway-manual', whatsapp: true, instagram: true, entregas: 'transportadora', faturas: true, manutencao: { nome: 'R-Digital' } }, { formato: 'lista' })}
 <h2>Os teus direitos</h2>
-${direitosHtml({ email: e.email || porConfirmar('email') })}`,
+${e.email ? direitosHtml({ email: e.email }) : direitosHtml({ email: 'x@x.pt' }).replace('por email para <a href="mailto:x@x.pt">x@x.pt</a>', `por <a href="${whatsapp(loja.whatsapp)}" rel="noopener">WhatsApp</a>`)}`,
     'Política de privacidade da C’Candles.', { indexar: false }),
   ];
 }

@@ -212,6 +212,36 @@ for (const t of dosTextos) conferir(false, t);
 conferir(PROIBIDAS[0][0].test('Cera ecológica') && PROIBIDAS[0][0].test('sustentável') && !PROIBIDAS[0][0].test('Feito à mão') && PROIBIDAS[1][0].test('com obrigação de pagar'), 'as palavras procuradas');
 conferir(!R.problemas.toString().includes('eco-friendly'), 'sem alegações ecológicas nas regras');
 
+// 10. O que a lei pede antes da compra (27 dez 2026): quem faz cada peça, os avisos do que leva chama ou cera, e nada prometido
+//     que ninguém faz (emails que não saem, portes que a loja não confirmou, poupanças, queimadores «feitos à mão»).
+{
+  const { avisoDaPeca, quemFaz, paginasDeTexto, portesDesde } = await import('../src/textos.mjs');
+  const { FOTOS } = await import('../src/util.mjs');
+  for (const n of Object.keys(fotos)) FOTOS[n] = { larguras: [1], formatos: ['webp'], resumo: 'x', largura: 1, altura: 1, jpg: 1, alt: '', foco: '50% 50%' }; // só os textos contam aqui
+  for (const p of Object.values(produtos).filter(R.noSite)) {
+    const q = quemFaz(p, loja);
+    conferir(/^(Feito|Vendido) por$/.test(q.rotulo) && /^C(&#39;|')Candles · /.test(q.html), `${p.slug}: a ficha diz quem faz ou vende a peça (${q.html})`);
+    if (p.categoria !== 'decoracao') conferir(/(chama|vela acesa)/.test(avisoDaPeca(p)) && avisoDaPeca(p).includes('não se come'), `${p.slug}: os avisos da chama e da cera`);
+  }
+  const peca = (frase, categoria = 'decoracao') => avisoDaPeca({ nome: 'Peça', frase, categoria });
+  conferir(peca('com espaço para as velinhas') && peca('ou em vela para acender') && peca('põe uma luz lá dentro') && peca('ganha vida quando acesa'), 'uma peça de decoração com vela ou luz leva o aviso');
+  conferir(peca('Fica lindo na árvore') === '' && peca('Também há em conjunto com uma vela') === '', 'uma peça sem chama não leva aviso');
+  conferir(quemFaz({ categoria: 'velas' }, { nome: 'X', empresa: { morada: 'Rua A', email: 'a@b.pt' } }).html.includes('Rua A') , 'com a morada e o email, a ficha usa-os');
+  conferir(portesDesde({ ...loja.entrega, porConfirmar: true }) === '' && portesDesde(LOJA_2026.entrega) === '' && portesDesde({ ...LOJA_2026.entrega, porConfirmar: false }).startsWith('4,90'), 'portes por confirmar: nenhum valor');
+  const textos = (l) => Object.fromEntries(paginasDeTexto(l).map((p) => [p.caminho, p.corpo.replace(/<[^>]+>/g, '')]));
+  const t = textos({ ...loja, entrega: { ...LOJA_2026.entrega, porConfirmar: true } });
+  conferir(!/em anexo|aviso de receção por email/.test(t['/termos/']) && t['/termos/'].includes('ficam na conversa do WhatsApp'), '/termos/: só promete o que se faz');
+  conferir(!/\d,\d\d €/.test(t['/envios-e-devolucoes/']) && !/exemplo/.test(t['/envios-e-devolucoes/']), '/envios-e-devolucoes/: sem valores por confirmar');
+  conferir(t['/termos/'].includes('no máximo em 30 dias') && !t['/termos/'].includes('incluem IVA'), '/termos/: a data-limite da entrega e os impostos');
+  conferir(['transportadora que faz a entrega', 'Autoridade Tributária', 'R-Digital'].every((n) => t['/privacidade/'].includes(n)), '/privacidade/: diz a quem se dão os dados');
+  const completa = textos({ ...loja, empresa: { ...loja.empresa, nome: 'Ana', nif: '1', morada: 'Rua A, 1', email: 'a@gmail.com' }, entrega: { ...LOJA_2026.entrega, porConfirmar: false } });
+  conferir(completa['/envios-e-devolucoes/'].includes('Para Ana, Rua A, 1, a@gmail.com') && completa['/envios-e-devolucoes/'].includes('4,90') && completa['/privacidade/'].includes('Google'), 'com os dados da loja, o formulário vai preenchido e os portes aparecem');
+  const fonte = ['paginas', 'layout', 'seo'].map((f) => readFileSync(`${RAIZ}src/${f}.mjs`, 'utf8')).join('\n');
+  conferir(!/poupas/.test(fonte), 'sem comparar o conjunto com a soma das peças');
+  conferir(!/ueimadores[^.'`]{0,60}feitos à mão/.test(fonte), 'os queimadores não se dizem feitos à mão');
+  conferir(/Condições: \$\{new URL\(/.test(readFileSync(`${RAIZ}assets/js/site.js`, 'utf8')), 'a mensagem do WhatsApp leva a ligação para as condições');
+}
+
 console.log(`${ok} testes certos${falhas.length ? `, ${falhas.length} falhas:\n - ` + falhas.join('\n - ') : ''}`);
 // As anotações (no GitHub Actions): os problemas do conteúdo com a frase das regras (o ecrã antes de «: »), como as do
 // gerador; o resto, com «(Não se corrige no painel.)».
