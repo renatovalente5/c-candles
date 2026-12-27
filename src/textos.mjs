@@ -64,7 +64,7 @@ export function paginasDeTexto(loja) {
   const osPortes = ent.porConfirmar ? 'Dizemos-te os portes e o total pelo WhatsApp, e só pagas depois de confirmares.' : 'Os portes aparecem no resumo, antes de enviares a encomenda.';
   const formulario = e.nome && e.morada && e.email ? formularioLivreResolucao({ nome: e.nome, morada: e.morada, email: e.email }) : FORMULARIO_LIVRE_RESOLUCAO;
   // O «Finalizar» manda a encomenda pelo WhatsApp: fica feita quando o cliente confirma o resumo da loja
-  const comoSeFaz = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'whatsapp', pagamentos: [enumerar(meios)], linguas: ['português'], urlTermos: url('/termos/'), arquivo: '10 anos' });
+  const comoSeFaz = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'whatsapp', pagamentos: [enumerar(meios)], linguas: ['português'], urlTermos: url('/termos/'), arquivo: 'o tempo que a lei obriga' });
 
   const contactos = {
     caminho: '/contactos/', titulo: DESTINOS.contactos.titulo, descricao: DESTINOS.contactos.descricao,
@@ -129,7 +129,7 @@ ${centros(loja.localidade)}
 ${identificacao(e)}
 <h2>Que dados e para quê</h2>
 <ul>
-  <li><strong>Encomendas:</strong> nome, email, telemóvel, NIF (se o deres), morada e o texto das peças personalizadas, para fazer, enviar e faturar a encomenda (execução do contrato e obrigações fiscais). Guardamos as encomendas 10 anos, como a lei fiscal obriga.</li>
+  <li><strong>Encomendas:</strong> nome, email, telemóvel, NIF (se o deres), morada e o texto das peças personalizadas, para fazer, enviar e faturar a encomenda (execução do contrato e obrigações fiscais). Guardamos as encomendas o tempo que a lei obriga; as faturas, 10 anos.</li>
   <li><strong>Mensagens e pedidos de orçamento:</strong> o que nos escreves por WhatsApp, Instagram ou email, para responder. Guardamos estas mensagens enquanto fizerem falta para isso.</li>
   <li><strong>Carrinho:</strong> fica guardado só no teu browser (armazenamento local), para não o perderes entre páginas. Não usamos cookies.</li>
   <li><strong>Visitas:</strong> para saber quantas são, contamos as páginas vistas no próprio site, sem guardar nada no teu browser nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país (interesse legítimo).</li>
