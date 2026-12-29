@@ -9,7 +9,7 @@
   "desde": "2023",
   "entrega": {
     "prazo": "até 7 dias úteis",
-    "gratisAPartirDe": null,
+    "gratisAPartirDe": 50,
     "zonas": [
       {
         "id": "continente",
